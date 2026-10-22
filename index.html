@@ -1,0 +1,1207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NEXUS//OS</title>
+<meta name="description" content="NexusFang's cyberdeck. Every project, one desktop.">
+<meta name="theme-color" content="#05060a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2305060a'/%3E%3Cpath d='M7 25V7h4l10 12V7h4v18h-4L11 13v12z' fill='%23fcee0a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   NEXUS//OS — cyberpunk / 80s hackerman desktop
+   Theme tokens live on <body> so data-theme swaps cascade correctly.
+   ===================================================================== */
+*{box-sizing:border-box;margin:0;padding:0}
+html{height:100%;background:#05060a}
+body{
+  --bg:#05060a; --panel:#0a0d15; --panel-2:#10141f; --ink:#d8e4f0; --muted:#6f7f99;
+  --accent:#fcee0a; --accent-2:#00f0ff; --alert:#ff2d78; --ok:#00ff9c;
+  --line:color-mix(in srgb,var(--accent) 38%,transparent);
+  --line-2:color-mix(in srgb,var(--accent-2) 32%,transparent);
+  --font-display:'Orbitron',sans-serif; --font-ui:'Rajdhani','Segoe UI',sans-serif;
+  --font-mono:'Share Tech Mono',Consolas,monospace; --font-crt:'VT323','Share Tech Mono',monospace;
+  --tb-h:50px;
+  height:100%;overflow:hidden;background:var(--bg);color:var(--ink);
+  font-family:var(--font-ui);font-size:16px;-webkit-font-smoothing:antialiased;
+  user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
+}
+body[data-theme="netrunner"]{--accent:#00f0ff;--accent-2:#ff2d78;--alert:#fcee0a}
+body[data-theme="hackerman"]{--accent:#39ff6a;--accent-2:#1fd15a;--alert:#b6ff3a;--ok:#39ff6a;--ink:#c4ffd2;--muted:#3f8a57;--panel:#040a06;--panel-2:#08130c}
+body[data-theme="amber"]{--accent:#ffb000;--accent-2:#ff7a00;--alert:#ffd36b;--ok:#ffb000;--ink:#ffe2ad;--muted:#9a6a1e;--panel:#0d0904;--panel-2:#150f06}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input{font:inherit;color:inherit}
+a{color:var(--accent-2)}
+::selection{background:var(--accent);color:#000}
+:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
+
+/* ---------- background + brand ---------- */
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+#brand{position:fixed;right:28px;bottom:calc(var(--tb-h) + 24px);z-index:1;text-align:right;pointer-events:none}
+#brand small{display:block;font-family:var(--font-mono);font-size:12px;color:var(--muted);letter-spacing:.32em;margin-top:6px}
+.glitch{position:relative;display:inline-block;font-family:var(--font-display);font-weight:900;letter-spacing:.08em;color:var(--accent);
+  text-shadow:0 0 18px color-mix(in srgb,var(--accent) 55%,transparent)}
+#brand .glitch{font-size:clamp(28px,5.2vw,68px)}
+.glitch::before,.glitch::after{content:attr(data-text);position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;text-shadow:none}
+.glitch::before{color:var(--accent-2);animation:g1 3.4s infinite steps(1)}
+.glitch::after{color:var(--alert);animation:g2 2.9s infinite steps(1)}
+@keyframes g1{0%,90%,100%{opacity:0;transform:none}91%{opacity:1;transform:translate(-4px,-1px);clip-path:inset(8% 0 70% 0)}93%{opacity:1;transform:translate(3px,1px);clip-path:inset(42% 0 34% 0)}95%{opacity:1;transform:translate(-2px,0);clip-path:inset(76% 0 4% 0)}96%{opacity:0}}
+@keyframes g2{0%,86%,100%{opacity:0;transform:none}87%{opacity:1;transform:translate(4px,1px);clip-path:inset(60% 0 18% 0)}89%{opacity:1;transform:translate(-3px,-1px);clip-path:inset(14% 0 62% 0)}90%{opacity:0}}
+
+/* ---------- desktop icons ---------- */
+#desktop{position:fixed;left:0;top:0;right:0;bottom:var(--tb-h);z-index:1;padding:14px;display:grid;grid-auto-flow:column;
+  grid-template-rows:repeat(auto-fill,104px);grid-auto-columns:96px;gap:6px 10px;align-content:start;justify-content:start}
+.icon{display:flex;flex-direction:column;align-items:center;gap:7px;padding:9px 4px 6px;width:96px;height:104px;border:1px solid transparent}
+.icon svg{width:40px;height:40px;color:var(--accent);filter:drop-shadow(0 0 6px color-mix(in srgb,var(--accent) 55%,transparent))}
+.icon span{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-align:center;line-height:1.25;text-transform:uppercase;
+  text-shadow:0 1px 3px #000,0 0 2px #000;padding:1px 4px;color:var(--ink);word-break:break-word}
+.icon:hover{border-color:var(--line-2);background:color-mix(in srgb,var(--accent-2) 8%,transparent)}
+.icon.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.icon.sel span{background:var(--accent);color:#05060a;text-shadow:none}
+
+/* ---------- windows ---------- */
+#wm{position:fixed;left:0;top:0;right:0;bottom:var(--tb-h);z-index:5;pointer-events:none;overflow:hidden}
+.win{--clip:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px));
+  position:absolute;pointer-events:auto;padding:1px;background:var(--line);clip-path:var(--clip);animation:winIn .32s ease-out;transform-origin:50% 50%}
+.win.active{background:var(--accent)}
+.win-inner{height:100%;display:flex;flex-direction:column;background:var(--panel);clip-path:var(--clip)}
+.win-head{display:flex;align-items:center;gap:10px;height:34px;padding:0 6px 0 14px;background:var(--panel-2);color:var(--muted);
+  cursor:grab;touch-action:none;flex:none;border-bottom:1px solid var(--line)}
+.win.active .win-head{background:var(--accent);color:#05060a}
+.win-head > svg{width:16px;height:16px;flex:none}
+.win-head .t{font-family:var(--font-display);font-weight:700;font-size:12px;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.win-head .pid{font-family:var(--font-mono);font-size:11px;opacity:.7;white-space:nowrap}
+.win-ctl{display:flex;gap:4px}
+.win-ctl button{width:30px;height:24px;display:grid;place-items:center;border:1px solid currentColor;font-family:var(--font-mono);font-size:14px;line-height:1;opacity:.85}
+.win-ctl button:hover{opacity:1;background:#05060a;color:var(--accent)}
+.win-ctl button[data-a="close"]:hover{background:var(--alert);color:#05060a;border-color:var(--alert)}
+.win-body{flex:1;min-height:0;overflow:auto;position:relative;user-select:text;-webkit-user-select:text}
+.win-resize{position:absolute;right:1px;bottom:1px;width:18px;height:18px;cursor:nwse-resize;touch-action:none;
+  background:linear-gradient(135deg,transparent 55%,var(--accent) 55%,var(--accent) 65%,transparent 65%,transparent 75%,var(--accent) 75%,var(--accent) 85%,transparent 85%)}
+.win.max{left:0!important;top:0!important;width:100%!important;height:100%!important;--clip:none}
+.win.max .win-resize{display:none}
+.win.min{display:none}
+.win.closing{animation:winOut .24s ease-in forwards;pointer-events:none}
+@keyframes winIn{0%{opacity:0;transform:scale(.97);filter:brightness(2.2) hue-rotate(70deg)}35%{opacity:1;transform:translateX(-4px) skewX(-3deg)}55%{transform:translateX(3px) skewX(2deg);filter:none}100%{transform:none}}
+@keyframes winOut{0%{transform:scale(1,1);opacity:1}60%{transform:scale(1,.02);opacity:1;filter:brightness(3)}100%{transform:scale(0,.02);opacity:0}}
+body.dragging iframe{pointer-events:none}
+body.dragging,body.dragging *{cursor:grabbing!important}
+
+/* ---------- taskbar ---------- */
+#taskbar{position:fixed;left:0;right:0;bottom:0;height:var(--tb-h);z-index:50;display:flex;align-items:center;gap:8px;padding:0 8px;
+  background:rgba(4,5,9,.94);border-top:1px solid var(--line);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#startBtn{height:36px;padding:0 20px 0 14px;background:var(--accent);color:#05060a;font-family:var(--font-display);font-weight:900;font-size:12px;letter-spacing:.18em;
+  clip-path:polygon(0 0,100% 0,100% 60%,calc(100% - 12px) 100%,0 100%);display:flex;align-items:center;gap:8px;flex:none}
+#startBtn svg{width:18px;height:18px}
+#startBtn:hover,#startBtn.on{background:var(--accent-2)}
+#tasks{flex:1;display:flex;gap:6px;overflow-x:auto;min-width:0;scrollbar-width:none}
+#tasks::-webkit-scrollbar{display:none}
+.task{height:36px;max-width:200px;min-width:44px;display:flex;align-items:center;gap:8px;padding:0 12px;border:1px solid var(--line);background:var(--panel);
+  font-family:var(--font-mono);font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;flex:none}
+.task span{overflow:hidden;text-overflow:ellipsis}
+.task svg{width:16px;height:16px;flex:none;color:var(--accent)}
+.task.active{color:var(--ink);border-color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent)}
+.task.min{opacity:.55}
+#tray{display:flex;align-items:center;gap:14px;padding:0 6px 0 12px;border-left:1px solid var(--line);font-family:var(--font-mono);font-size:12px;color:var(--muted);flex:none;height:36px}
+#tray .dot{display:inline-block;width:7px;height:7px;background:var(--ok);margin-right:6px;box-shadow:0 0 8px var(--ok);animation:blink 1.6s steps(2) infinite;vertical-align:1px}
+#clock{color:var(--accent);font-size:15px;letter-spacing:.08em}
+@keyframes blink{50%{opacity:.2}}
+
+/* ---------- start menu ---------- */
+#startMenu{position:fixed;left:8px;bottom:calc(var(--tb-h) + 8px);z-index:60;width:300px;max-width:calc(100vw - 16px);background:var(--panel);border:1px solid var(--accent);
+  box-shadow:0 0 30px color-mix(in srgb,var(--accent) 22%,transparent),0 20px 50px #000;display:none;
+  clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,0 100%)}
+#startMenu.open{display:block;animation:winIn .25s ease-out}
+.sm-head{padding:16px;border-bottom:1px solid var(--line);
+  background:repeating-linear-gradient(-45deg,transparent 0 8px,color-mix(in srgb,var(--accent) 7%,transparent) 8px 16px)}
+.sm-head b{display:block;font-family:var(--font-display);font-size:16px;letter-spacing:.14em;color:var(--accent)}
+.sm-head small{font-family:var(--font-mono);font-size:11px;color:var(--muted);letter-spacing:.14em}
+.sm-list{padding:6px}
+.sm-item{width:100%;display:flex;align-items:center;gap:12px;padding:8px 12px;min-height:44px;font-weight:600;font-size:16px;letter-spacing:.04em;text-align:left}
+.sm-item svg{width:20px;height:20px;color:var(--accent);flex:none}
+.sm-item small{margin-left:auto;font-family:var(--font-mono);font-size:11px;opacity:.55}
+.sm-item:hover,.sm-item:focus-visible{background:var(--accent);color:#05060a;outline:none}
+.sm-item:hover svg,.sm-item:focus-visible svg{color:#05060a}
+.sm-sep{height:1px;background:var(--line);margin:6px 8px}
+
+/* ---------- CRT overlay ---------- */
+#crt{position:fixed;inset:0;z-index:900;pointer-events:none;overflow:hidden;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.6) 100%)}
+#crt::after{content:'';position:absolute;left:0;right:0;top:-140px;height:140px;
+  background:linear-gradient(transparent,color-mix(in srgb,var(--accent-2) 6%,transparent),transparent);animation:roll 8s linear infinite}
+@keyframes roll{to{transform:translateY(calc(100vh + 140px))}}
+body.no-crt #crt{display:none}
+body.flicker #crt{animation:flick 7s infinite}
+@keyframes flick{0%,47%,53%,100%{opacity:1}50%{opacity:.82}}
+
+/* ---------- boot / shutdown / saver ---------- */
+#boot,#shutdown{position:fixed;inset:0;z-index:1000;background:#000;color:var(--accent);font-family:var(--font-crt);font-size:clamp(17px,2.3vw,23px);line-height:1.25;padding:26px;overflow:hidden}
+#boot{cursor:pointer}
+#boot pre,#shutdown pre{white-space:pre-wrap;font:inherit;text-shadow:0 0 6px color-mix(in srgb,var(--accent) 70%,transparent)}
+#boot .boot-logo{margin:22px 0 6px}
+#boot .boot-logo .glitch{font-size:clamp(34px,7vw,84px)}
+#boot .boot-logo .glitch::before{animation-duration:.9s}
+#boot .boot-logo .glitch::after{animation-duration:.7s}
+#boot .granted{color:var(--ok);letter-spacing:.3em;font-size:1.1em;text-shadow:0 0 10px var(--ok)}
+#boot .hint{position:absolute;bottom:20px;right:26px;color:var(--muted);font-size:18px}
+#boot.out{animation:crtOff .5s ease-in forwards}
+@keyframes crtOff{0%{opacity:1}45%{transform:scale(1,.006);opacity:1;filter:brightness(4)}100%{transform:scale(0,.006);opacity:0}}
+#shutdown .safe{position:absolute;inset:0;display:grid;place-items:center;text-align:center;cursor:pointer}
+#shutdown .safe b{display:block;font-family:var(--font-display);font-size:clamp(18px,3.4vw,34px);letter-spacing:.16em;color:var(--accent);text-shadow:0 0 18px var(--accent)}
+#shutdown .safe small{display:block;margin-top:14px;color:var(--muted);font-size:20px}
+#saver{position:fixed;inset:0;z-index:950;display:none;background:#000;width:100%;height:100%}
+.cursor{display:inline-block;width:.6em;height:1em;background:currentColor;vertical-align:-.12em;animation:blink 1s steps(2) infinite}
+
+/* ---------- terminal ---------- */
+.term{height:100%;background:#020306;padding:12px 14px;font-family:var(--font-mono);font-size:14px;line-height:1.45;color:var(--ink);overflow-y:auto;cursor:text;
+  text-shadow:0 0 4px color-mix(in srgb,var(--ink) 25%,transparent)}
+.term .ln{white-space:pre-wrap;word-break:break-word;min-height:1.45em}
+.term .acc{color:var(--accent)} .term .ac2{color:var(--accent-2)} .term .err{color:var(--alert)} .term .ok{color:var(--ok)} .term .dim{color:var(--muted)}
+.term .row{display:flex;gap:8px;align-items:baseline}
+.term .prompt{color:var(--accent);white-space:nowrap}
+.term input{flex:1;background:transparent;border:0;outline:0;caret-color:var(--accent);min-width:0;font:inherit;color:var(--ink);padding:0}
+.term .big{display:inline-block;margin:6px 0;font-family:var(--font-display);font-weight:900;font-size:24px;letter-spacing:.14em;color:var(--ok);text-shadow:0 0 14px var(--ok)}
+.term .sw{display:inline-block;width:22px;height:12px;margin-right:4px;vertical-align:-1px}
+@media (pointer:coarse){.term{font-size:15px}.term input{font-size:16px}}
+
+/* ---------- shared bits ---------- */
+.kicker{font-family:var(--font-mono);font-size:11px;letter-spacing:.22em;color:var(--accent-2);text-transform:uppercase}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;padding:4px 8px;border:1px solid var(--line-2);color:var(--accent-2)}
+.cbtn{height:42px;padding:0 18px;font-family:var(--font-display);font-weight:700;font-size:12px;letter-spacing:.16em;background:var(--accent);color:#05060a;text-decoration:none;
+  clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));display:inline-flex;align-items:center;gap:8px}
+.cbtn svg{width:16px;height:16px}
+.cbtn.ghost{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.cbtn:hover{background:var(--accent-2);color:#05060a}
+.linkbtn{color:var(--accent-2);text-decoration:underline;text-underline-offset:3px;font-weight:600}
+.prose{color:color-mix(in srgb,var(--ink) 82%,transparent);font-size:16px;line-height:1.5;font-weight:500;max-width:62ch}
+
+/* ---------- projects ---------- */
+.proj{display:grid;grid-template-columns:minmax(190px,240px) 1fr;height:100%}
+.proj-list{border-right:1px solid var(--line);overflow-y:auto;padding:6px;background:var(--panel-2)}
+.proj-row{width:100%;display:flex;align-items:center;gap:10px;padding:8px 10px;min-height:44px;text-align:left;font-weight:600;font-size:15px;letter-spacing:.03em;border-left:2px solid transparent}
+.proj-row svg{width:18px;height:18px;color:var(--accent-2);flex:none}
+.proj-row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.proj-row .st{margin-left:auto;font-family:var(--font-mono);font-size:10px;color:var(--muted);letter-spacing:.08em}
+.proj-row .st.on{color:var(--ok)}
+.proj-row:hover{background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.proj-row.sel{border-left-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.proj-detail{padding:22px 24px;overflow-y:auto}
+.proj-detail h2{font-family:var(--font-display);font-weight:900;font-size:clamp(22px,3vw,32px);letter-spacing:.06em;color:var(--accent);margin:8px 0 4px;word-break:break-word}
+.proj-detail .tag{font-size:19px;font-weight:600;margin-bottom:12px}
+.proj-detail .chips{margin:16px 0}
+.proj-detail .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.proj-detail .note{margin-top:16px;font-family:var(--font-mono);font-size:12px;color:var(--muted);letter-spacing:.06em}
+.proj-detail .bigicon{width:56px;height:56px;color:var(--accent-2);filter:drop-shadow(0 0 10px color-mix(in srgb,var(--accent-2) 60%,transparent));margin-bottom:6px}
+@media (max-width:640px){.proj{grid-template-columns:1fr;grid-template-rows:minmax(0,38%) minmax(0,1fr)}.proj-list{border-right:0;border-bottom:1px solid var(--line)}}
+
+/* ---------- browser ---------- */
+.browser{display:flex;flex-direction:column;height:100%;position:relative}
+.bbar{display:flex;gap:6px;align-items:center;padding:6px;background:var(--panel-2);border-bottom:1px solid var(--line);flex:none}
+.bbar .addr{flex:1;min-width:0;height:32px;padding:0 10px;background:#020306;border:1px solid var(--line);font-family:var(--font-mono);font-size:12px;color:var(--accent-2);
+  display:flex;align-items:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.bbar button,.bbar a{height:32px;min-width:36px;padding:0 8px;border:1px solid var(--line);color:var(--accent);display:grid;place-items:center;text-decoration:none}
+.bbar svg{width:16px;height:16px}
+.bbar button:hover,.bbar a:hover{background:var(--accent);color:#05060a}
+.browser iframe{flex:1;border:0;width:100%;background:#000}
+.linking{position:absolute;left:0;right:0;top:45px;bottom:0;display:grid;place-items:center;background:#020306;font-family:var(--font-mono);color:var(--accent);letter-spacing:.2em;font-size:13px;pointer-events:none;transition:opacity .4s}
+.linking.done{opacity:0}
+
+/* ---------- dossier ---------- */
+.dossier{padding:24px 26px;position:relative}
+.stamp{position:absolute;right:22px;top:20px;font-family:var(--font-display);font-weight:900;font-size:13px;letter-spacing:.22em;color:var(--alert);border:2px solid var(--alert);padding:4px 10px;transform:rotate(7deg);opacity:.85}
+.dossier .glitch{font-size:clamp(26px,4vw,40px);margin:8px 0 2px}
+.dossier .tagline{font-size:18px;font-weight:600;color:var(--muted)}
+.dtable{display:grid;grid-template-columns:130px 1fr;gap:12px 16px;margin-top:22px;align-items:start}
+.dtable dt{font-family:var(--font-mono);font-size:12px;letter-spacing:.14em;color:var(--muted);padding-top:3px}
+.dtable dd{font-weight:600;font-size:16px;line-height:1.45}
+.redact{background:var(--ink);color:transparent;cursor:pointer;padding:0 6px;transition:background .2s,color .2s}
+.redact.show,.redact:hover{background:transparent;color:var(--accent)}
+@media (max-width:520px){.dtable{grid-template-columns:1fr;gap:4px}.dtable dd{margin-bottom:10px}.stamp{position:static;display:inline-block;margin-bottom:10px}}
+
+/* ---------- system ---------- */
+.sys{padding:20px 22px}
+.sys h3{font-family:var(--font-display);font-size:12px;letter-spacing:.22em;color:var(--accent-2);margin:20px 0 10px}
+.sys h3:first-child{margin-top:0}
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.theme-btn{border:1px solid var(--line);padding:10px;text-align:left;font-family:var(--font-mono);font-size:12px;letter-spacing:.08em;min-height:44px}
+.theme-btn .sw{display:flex;gap:4px;margin-bottom:8px}
+.theme-btn .sw i{width:20px;height:10px;display:block}
+.theme-btn.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent)}
+.tgl{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--accent) 15%,transparent);font-weight:600;min-height:52px}
+.tgl small{display:block;font-weight:500;color:var(--muted);font-size:14px}
+.switch{width:54px;height:28px;border:1px solid var(--line);position:relative;flex:none}
+.switch::after{content:'';position:absolute;top:4px;left:4px;width:18px;height:18px;background:var(--muted);transition:left .18s,background .18s}
+.switch[aria-checked="true"]{border-color:var(--accent)}
+.switch[aria-checked="true"]::after{left:30px;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.sysinfo{font-family:var(--font-mono);font-size:12px;color:var(--muted);line-height:1.8}
+.sys .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+
+/* ---------- recycler ---------- */
+.rec{display:flex;flex-direction:column;height:100%}
+.rec-head,.rec-row{display:grid;grid-template-columns:1fr 80px;gap:10px;padding:8px 14px;align-items:center}
+.rec-head{font-family:var(--font-mono);font-size:11px;letter-spacing:.16em;color:var(--muted);border-bottom:1px solid var(--line)}
+.rec-list{flex:1;overflow-y:auto}
+.rec-row{width:100%;text-align:left;min-height:44px;font-family:var(--font-mono);font-size:13px}
+.rec-row span:first-child{display:flex;align-items:center;gap:8px;overflow:hidden}
+.rec-row svg{width:16px;height:16px;color:var(--accent-2);flex:none}
+.rec-row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec-row:hover{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.rec-status{border-top:1px solid var(--line);padding:10px 14px;font-family:var(--font-mono);font-size:12px;color:var(--accent);min-height:42px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rec-status button{border:1px solid var(--alert);color:var(--alert);padding:6px 10px;font-size:11px;letter-spacing:.12em;flex:none}
+
+@media (max-width:640px){
+  #brand{right:16px}
+  #tray .hide-sm{display:none}
+  .task span{display:none}
+  #desktop{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,96px);grid-template-rows:none;grid-auto-rows:104px;justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body data-theme="cyber" class="flicker">
+
+<canvas id="bg" aria-hidden="true"></canvas>
+<div id="brand" aria-hidden="true"><div class="glitch" data-text="NEXUS//OS">NEXUS//OS</div><small>CYBERDECK v1.0.77</small></div>
+<div id="desktop" role="list" aria-label="Desktop"></div>
+<div id="wm"></div>
+
+<div id="startMenu" role="menu" aria-label="Start menu">
+  <div class="sm-head"><b id="smHandle">NEXUSFANG</b><small>NETRUNNER // SESSION ACTIVE</small></div>
+  <div class="sm-list" id="smList"></div>
+</div>
+
+<div id="taskbar">
+  <button id="startBtn" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 20V4h3l8 10V4h3v16h-3L8 10v10z"/></svg>JACK IN</button>
+  <div id="tasks" aria-label="Open windows"></div>
+  <div id="tray"><span class="hide-sm"><span class="dot"></span>NET</span><span class="hide-sm">ICE 100%</span><span id="clock">00:00:00</span></div>
+</div>
+
+<canvas id="saver" aria-hidden="true"></canvas>
+<div id="crt" aria-hidden="true"></div>
+
+<div id="boot" aria-live="polite">
+  <pre></pre>
+  <div class="boot-logo" hidden><div class="glitch" data-text="NEXUS//OS">NEXUS//OS</div><div class="granted">ACCESS GRANTED</div></div>
+  <div class="hint">[ press any key to skip ]</div>
+</div>
+
+<div id="shutdown" hidden>
+  <pre></pre>
+  <div class="safe" hidden><div><b>IT IS NOW SAFE TO JACK OUT</b><small>[ click to reconnect ]</small></div></div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* =====================================================================
+   CONFIG — edit this block to make it yours
+   ===================================================================== */
+const CONFIG = {
+  handle: 'NexusFang',
+  host: 'nexusfang-tech.github.io',
+  github: 'https://github.com/nexusfang-tech',
+  profile: {
+    name: 'Matt Keith',                       // shown redacted until hovered/tapped
+    role: 'Sysadmin // Security Engineering',
+    status: 'Building things that should exist.',
+    training: [
+      'AAS, Cybersecurity, Wake Tech',
+      'Certificate, Penetration Testing, Wake Tech',
+      'Python certification'
+    ],
+    loadout: ['Detection engineering','M365 / Entra ID security','PowerShell','Python','Go','FastAPI','Game dev']
+  }
+};
+
+/* Projects. url = public build to launch in-OS. repo = source link.
+   Leave either as null if it doesn't exist. Icons: lock radar shield log quiz game net gate grid */
+const PROJECTS = [
+  { id:'lockin', name:'LOCK IN', icon:'lock',
+    tag:'Cyberpunk wellness & fitness tracker',
+    desc:'A daily-driver PWA for tracking a full body transformation: food, workouts, focus, sleep, progress photos and stats, with a robust Theil-Sen projection engine for trend forecasting.',
+    stack:['PWA','JavaScript','localStorage','Offline-first'],
+    url:'https://nexusfang-tech.github.io/lockin/', repo:null },
+  { id:'signalwatch', name:'SIGNAL::WATCH', icon:'radar',
+    tag:'Sigma detection engine',
+    desc:'A zero-dependency detection engine written in Go that evaluates Sigma rules against Windows events and runs as a persistent service.',
+    stack:['Go','Sigma','Windows','NSSM'], url:null, repo:null },
+  { id:'evtxplorer', name:'EVTXplorer', icon:'log',
+    tag:'Windows event log analyzer',
+    desc:'', stack:['Windows','EVTX','DFIR'], url:null, repo:null },
+  { id:'countygrid', name:'COUNTY-GRID', icon:'grid',
+    tag:'M365 security posture auditor',
+    desc:'Audits a Microsoft 365 tenant\'s security posture using managed identity auth. Deployed in production.',
+    stack:['M365','Entra ID','Managed Identity'], url:null, repo:null },
+  { id:'hackquest', name:'HACK::QUEST', icon:'shield',
+    tag:'Cyberpunk ICE-breaking security training game',
+    desc:'', stack:['Game','Security training'], url:null, repo:null },
+  { id:'secterminal', name:'SEC::TERMINAL', icon:'quiz',
+    tag:'Adaptive Security+ quiz',
+    desc:'112 questions with domain filtering, built as a study weapon for CompTIA Security+.',
+    stack:['Quiz','Security+'], url:null, repo:null },
+  { id:'neonvoid', name:'NEON VOID', icon:'game',
+    tag:'Neon arcade shooter',
+    desc:'', stack:['Python','pygame-ce'], url:null, repo:null },
+  { id:'netrecon', name:'netrecon', icon:'net',
+    tag:'TODO: one-line description', desc:'', stack:['Recon'], url:null, repo:null },
+  { id:'portcullis', name:'portcullis', icon:'gate',
+    tag:'TODO: one-line description', desc:'', stack:[], url:null, repo:null }
+];
+
+/* =====================================================================
+   ICONS
+   ===================================================================== */
+const ICONS = {
+  terminal:'<rect x="2.5" y="4" width="19" height="16"/><path d="M6 9l3 3-3 3M11 15h6"/>',
+  folder:'<path d="M2.5 6.5h7l2 2.5h10v10.5h-19z"/><path d="M2.5 11h19"/>',
+  dossier:'<rect x="3" y="5" width="18" height="14"/><circle cx="8.5" cy="11" r="2.2"/><path d="M5.5 16.5c.6-1.8 1.7-2.6 3-2.6s2.4.8 3 2.6M13.5 10h5M13.5 13h5M13.5 16h3"/>',
+  system:'<path d="M4 7h9M18 7h2M4 12h3M11 12h9M4 17h11M19 17h1"/><rect x="13" y="5" width="4" height="4"/><rect x="7" y="10" width="4" height="4"/><rect x="15" y="15" width="4" height="4"/>',
+  lock:'<rect x="4.5" y="10.5" width="15" height="10"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5M12 14.5v2.5"/>',
+  radar:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6-6"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
+  shield:'<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  log:'<path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4M8 11h8M8 14h8M8 17h5"/>',
+  quiz:'<rect x="3.5" y="3.5" width="17" height="17"/><path d="M7 9l1.5 1.5L11 8M7 15l1.5 1.5L11 14M13.5 9.5H17M13.5 15.5H17"/>',
+  game:'<rect x="2.5" y="7" width="19" height="11"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="15.5" cy="11.5" r="1"/><circle cx="18" cy="13.5" r="1"/>',
+  net:'<circle cx="12" cy="5" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M11 6.8L6 16.3M13 6.8l5 9.5M7 18h10"/>',
+  gate:'<path d="M4 21V8l8-5 8 5v13"/><path d="M8 21V9M12 21V7M16 21V9M4 12h16M4 16h16"/>',
+  grid:'<rect x="3.5" y="3.5" width="7" height="7"/><rect x="13.5" y="3.5" width="7" height="7"/><rect x="3.5" y="13.5" width="7" height="7"/><rect x="13.5" y="13.5" width="7" height="7"/>',
+  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>',
+  power:'<path d="M12 3v8M7 6.5a7 7 0 1 0 10 0"/>',
+  reboot:'<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/>',
+  file:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',
+  code:'<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>',
+  external:'<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',
+  play:'<path d="M7 4l13 8-13 8z"/>'
+};
+const svg = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true">${ICONS[n] || ICONS.file}</svg>`;
+
+/* =====================================================================
+   HELPERS + SETTINGS
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const coarse = matchMedia('(pointer: coarse)');
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isSmall = () => innerWidth < 720;
+const T0 = Date.now();
+const proj = id => PROJECTS.find(p => p.id === id);
+const findProject = q => { q = String(q || '').toLowerCase(); return PROJECTS.find(p => p.id === q || p.name.toLowerCase() === q); };
+function uptime(){ const s = Math.floor((Date.now()-T0)/1000); const h = Math.floor(s/3600), m = Math.floor(s%3600/60); return `${h}h ${m}m ${s%60}s`; }
+
+const THEMES = {
+  cyber:     { label:'CYBER',     sw:['#fcee0a','#00f0ff','#ff2d78'] },
+  netrunner: { label:'NETRUNNER', sw:['#00f0ff','#ff2d78','#fcee0a'] },
+  hackerman: { label:'HACKERMAN', sw:['#39ff6a','#1fd15a','#08130c'] },
+  amber:     { label:'AMBER CRT', sw:['#ffb000','#ff7a00','#150f06'] }
+};
+const DEFAULTS = { theme:'cyber', crt:true, flicker:true, boot:true, saver:true };
+const KEY = 'nexusos.settings';
+let S = (() => { try { return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { return { ...DEFAULTS }; } })();
+if (!THEMES[S.theme]) S.theme = 'cyber';
+const settingsListeners = new Set();
+function applySettings(){
+  document.body.dataset.theme = S.theme;
+  document.body.classList.toggle('no-crt', !S.crt);
+  document.body.classList.toggle('flicker', S.crt && S.flicker);
+}
+function setSetting(k, v){
+  S[k] = v;
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {}
+  applySettings();
+  if (k === 'theme') BG.refresh();
+  if (k === 'saver') resetIdle();
+  settingsListeners.forEach(f => f());
+}
+
+/* =====================================================================
+   BACKGROUND — night city, perspective grid, drifting hex
+   ===================================================================== */
+const BG = (() => {
+  const c = $('#bg'), ctx = c.getContext('2d');
+  let w = 0, h = 0, dpr = 1, city = null, col = {}, last = 0, raf = 0;
+  const motes = [];
+  const HEX = '0123456789ABCDEF';
+  function hexA(hex, a){
+    hex = hex.replace('#','');
+    if (hex.length === 3) hex = hex.split('').map(x => x+x).join('');
+    const n = parseInt(hex, 16);
+    return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`;
+  }
+  function readColors(){
+    const cs = getComputedStyle(document.body);
+    col = { a: cs.getPropertyValue('--accent').trim() || '#fcee0a', b: cs.getPropertyValue('--accent-2').trim() || '#00f0ff', x: cs.getPropertyValue('--alert').trim() || '#ff2d78' };
+  }
+  function buildCity(){
+    city = document.createElement('canvas');
+    city.width = Math.max(1, w*dpr); city.height = Math.max(1, h*dpr);
+    const g = city.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0);
+    const hz = h*0.64; let seed = 1337;
+    const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+    const layers = [ { tint:.45, lo:.12, hi:.40, fill:'#0c1020' }, { tint:.9, lo:.06, hi:.26, fill:'#06080f' } ];
+    for (const L of layers){
+      let x = -10;
+      while (x < w){
+        const bw = 22 + rnd()*64, bh = h*(L.lo + rnd()*(L.hi-L.lo)), top = hz - bh;
+        g.fillStyle = L.fill; g.fillRect(x, top, bw, bh);
+        if (rnd() < .5){ g.fillRect(x + bw*.2, top - 10, bw*.6, 10); }
+        for (let wy = top + 8; wy < hz - 6; wy += 7){
+          for (let wx = x + 4; wx < x + bw - 4; wx += 6){
+            if (rnd() < .11){ g.fillStyle = hexA(rnd() < .65 ? col.a : col.b, L.tint*(.25 + rnd()*.55)); g.fillRect(wx, wy, 2, 3); }
+          }
+        }
+        if (rnd() < .22){ g.fillStyle = L.fill; g.fillRect(x + bw/2, top - 26, 2, 26); g.fillStyle = col.x; g.fillRect(x + bw/2 - 1, top - 28, 4, 3); }
+        if (rnd() < .12 && bw > 40){ // neon sign
+          g.fillStyle = hexA(rnd() < .5 ? col.x : col.b, .75*L.tint);
+          g.fillRect(x + 6, top + 14 + rnd()*30, 3, 18 + rnd()*20);
+        }
+        x += bw + 2 + rnd()*7;
+      }
+    }
+  }
+  function resize(){
+    dpr = Math.min(devicePixelRatio || 1, 2); w = innerWidth; h = innerHeight;
+    c.width = w*dpr; c.height = h*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+    buildCity();
+    if (reduceMotion) frame(performance.now(), true);
+  }
+  function frame(now, force){
+    if (!force){ raf = requestAnimationFrame(frame); if (now - last < 33) return; }
+    last = now;
+    const t = now/1000, hz = h*0.64;
+    const sky = ctx.createLinearGradient(0,0,0,hz);
+    sky.addColorStop(0,'#020308'); sky.addColorStop(1,'#0b0d1b');
+    ctx.fillStyle = sky; ctx.fillRect(0,0,w,hz);
+    const haze = ctx.createRadialGradient(w*.55, hz, 0, w*.55, hz, Math.max(w,h)*.6);
+    haze.addColorStop(0, hexA(col.b,.16)); haze.addColorStop(.5, hexA(col.x,.05)); haze.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle = haze; ctx.fillRect(0,0,w,hz);
+    ctx.drawImage(city, 0, 0, w, h);
+    // floor + grid
+    ctx.fillStyle = '#030409'; ctx.fillRect(0, hz, w, h-hz);
+    ctx.lineWidth = 1;
+    const cx = w/2;
+    for (let i = -24; i <= 24; i++){
+      ctx.strokeStyle = hexA(col.a, .18);
+      ctx.beginPath(); ctx.moveTo(cx + i*w*.012, hz); ctx.lineTo(cx + i*w*.16, h); ctx.stroke();
+    }
+    const N = 16, p = reduceMotion ? 0 : (t*.35) % 1;
+    for (let k = 0; k < N; k++){
+      const f = (k + p)/N, y = hz + (h-hz)*f*f;
+      ctx.strokeStyle = hexA(col.a, .06 + .4*f);
+      ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke();
+    }
+    ctx.fillStyle = hexA(col.a,.5); ctx.fillRect(0, hz, w, 1);
+    // drifting hex motes
+    ctx.font = '12px "Share Tech Mono", monospace';
+    while (motes.length < Math.min(60, Math.floor(w/22))) motes.push({ x: Math.random()*w, y: Math.random()*hz, v: .15 + Math.random()*.35, ch: HEX[Math.random()*16|0], a: .05 + Math.random()*.18 });
+    for (const m of motes){
+      if (!reduceMotion){ m.y -= m.v; if (Math.random() < .03) m.ch = HEX[Math.random()*16|0]; if (m.y < -10){ m.y = hz; m.x = Math.random()*w; } }
+      ctx.fillStyle = hexA(col.b, m.a); ctx.fillText(m.ch, m.x, m.y);
+    }
+    // occasional glitch band
+    if (!reduceMotion && Math.random() < .012){
+      const by = Math.random()*h, bh = 4 + Math.random()*22, off = (Math.random()-.5)*30;
+      try { ctx.drawImage(c, 0, by*dpr, w*dpr, bh*dpr, off, by, w, bh); } catch {}
+    }
+  }
+  return {
+    init(){ readColors(); resize(); addEventListener('resize', resize);
+      if (!reduceMotion){ raf = requestAnimationFrame(frame);
+        document.addEventListener('visibilitychange', () => { if (document.hidden) cancelAnimationFrame(raf); else raf = requestAnimationFrame(frame); }); } },
+    refresh(){ readColors(); buildCity(); if (reduceMotion) frame(performance.now(), true); }
+  };
+})();
+
+/* =====================================================================
+   WINDOW MANAGER
+   ===================================================================== */
+const wm = $('#wm'), tasksEl = $('#tasks');
+const wins = new Map();
+let zTop = 10, pidSeq = 0x1a0, cascade = 0;
+
+function openApp(appId, arg){
+  const app = APPS[appId]; if (!app) return null;
+  toggleStart(false);
+  if (app.single){
+    for (const o of wins.values()) if (o.appId === appId){ restore(o); focus(o); if (app.onReopen) app.onReopen(o, arg); return o; }
+  }
+  const pid = ++pidSeq, id = 'w' + pid;
+  const title = typeof app.title === 'function' ? app.title(arg) : app.title;
+  const icon = typeof app.icon === 'function' ? app.icon(arg) : app.icon;
+  const el = document.createElement('div');
+  el.className = 'win'; el.setAttribute('role','dialog'); el.setAttribute('aria-label', title);
+  el.innerHTML = `<div class="win-inner"><div class="win-head">${svg(icon)}<span class="t"></span><span class="pid">PID 0x${pid.toString(16).toUpperCase()}</span>
+    <div class="win-ctl"><button data-a="min" aria-label="Minimize">_</button><button data-a="max" aria-label="Maximize">&#9633;</button><button data-a="close" aria-label="Close">&times;</button></div>
+    </div><div class="win-body"></div></div><div class="win-resize" aria-hidden="true"></div>`;
+  el.querySelector('.t').textContent = title;
+
+  const vw = wm.clientWidth, vh = wm.clientHeight;
+  const W = Math.min(app.w || 640, vw - 24), H = Math.min(app.h || 440, vh - 24);
+  let L = Math.round((vw - W)/2 + (cascade % 6)*30 - 75), T = Math.round((vh - H)/2 + (cascade % 6)*26 - 60);
+  cascade++;
+  L = Math.max(8, Math.min(L, vw - W - 8)); T = Math.max(8, Math.min(T, vh - H - 8));
+  Object.assign(el.style, { left:L+'px', top:T+'px', width:W+'px', height:H+'px' });
+  if (isSmall()) el.classList.add('max');
+  wm.appendChild(el);
+
+  const w = { id, appId, el, body: el.querySelector('.win-body'), title, cleanup: [] };
+  wins.set(id, w);
+
+  const tb = document.createElement('button');
+  tb.className = 'task'; tb.innerHTML = svg(icon) + '<span></span>'; tb.querySelector('span').textContent = title; tb.title = title;
+  tb.addEventListener('click', () => {
+    if (el.classList.contains('min')){ restore(w); focus(w); }
+    else if (el.classList.contains('active')) minimize(w);
+    else focus(w);
+  });
+  tasksEl.appendChild(tb); w.tb = tb;
+
+  el.addEventListener('pointerdown', () => focus(w), true);
+  el.querySelector('.win-ctl').addEventListener('click', e => {
+    const a = e.target.closest('button')?.dataset.a;
+    if (a === 'min') minimize(w); else if (a === 'max') toggleMax(w); else if (a === 'close') closeWin(w);
+  });
+  el.querySelector('.win-head').addEventListener('dblclick', e => { if (!e.target.closest('.win-ctl')) toggleMax(w); });
+  makeDraggable(w); makeResizable(w);
+
+  app.render(w, arg);
+  focus(w);
+  return w;
+}
+function focus(w){
+  if (!w || !wins.has(w.id)) return;
+  const already = w.el.classList.contains('active');
+  for (const o of wins.values()){ o.el.classList.remove('active'); o.tb.classList.remove('active'); }
+  if (!already) w.el.style.zIndex = ++zTop;
+  w.el.classList.add('active'); w.tb.classList.add('active');
+  w.tb.scrollIntoView({ block:'nearest', inline:'nearest' });
+  if (w.onFocus) w.onFocus();
+}
+function topWin(){
+  let best = null;
+  for (const o of wins.values()) if (!o.el.classList.contains('min') && (!best || +o.el.style.zIndex > +best.el.style.zIndex)) best = o;
+  return best;
+}
+function minimize(w){
+  w.el.classList.add('min'); w.el.classList.remove('active'); w.tb.classList.add('min'); w.tb.classList.remove('active');
+  const t = topWin(); if (t) focus(t);
+}
+function restore(w){ w.el.classList.remove('min'); w.tb.classList.remove('min'); }
+function toggleMax(w){ if (!isSmall()) w.el.classList.toggle('max'); }
+function closeWin(w){
+  if (!wins.has(w.id)) return;
+  wins.delete(w.id);
+  w.cleanup.forEach(f => { try { f(); } catch {} });
+  w.tb.remove();
+  w.el.classList.remove('active'); w.el.classList.add('closing');
+  let gone = false; const done = () => { if (!gone){ gone = true; w.el.remove(); } };
+  w.el.addEventListener('animationend', done, { once:true }); setTimeout(done, 400);
+  const t = topWin(); if (t) focus(t);
+}
+function makeDraggable(w){
+  const head = w.el.querySelector('.win-head');
+  head.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || e.target.closest('.win-ctl') || w.el.classList.contains('max')) return;
+    e.preventDefault();
+    const r = w.el.getBoundingClientRect(), pr = wm.getBoundingClientRect();
+    const ox = e.clientX - r.left, oy = e.clientY - r.top;
+    head.setPointerCapture(e.pointerId); document.body.classList.add('dragging');
+    const move = ev => {
+      let x = ev.clientX - pr.left - ox, y = ev.clientY - pr.top - oy;
+      x = Math.max(-r.width + 100, Math.min(pr.width - 100, x));
+      y = Math.max(0, Math.min(pr.height - 34, y));
+      w.el.style.left = x + 'px'; w.el.style.top = y + 'px';
+    };
+    const up = () => {
+      head.removeEventListener('pointermove', move); head.removeEventListener('pointerup', up); head.removeEventListener('pointercancel', up);
+      document.body.classList.remove('dragging');
+    };
+    head.addEventListener('pointermove', move); head.addEventListener('pointerup', up); head.addEventListener('pointercancel', up);
+  });
+}
+function makeResizable(w){
+  const hd = w.el.querySelector('.win-resize');
+  hd.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    const r = w.el.getBoundingClientRect(), sx = e.clientX, sy = e.clientY;
+    hd.setPointerCapture(e.pointerId); document.body.classList.add('dragging');
+    const move = ev => {
+      w.el.style.width = Math.max(300, r.width + ev.clientX - sx) + 'px';
+      w.el.style.height = Math.max(200, r.height + ev.clientY - sy) + 'px';
+    };
+    const up = () => {
+      hd.removeEventListener('pointermove', move); hd.removeEventListener('pointerup', up); hd.removeEventListener('pointercancel', up);
+      document.body.classList.remove('dragging');
+    };
+    hd.addEventListener('pointermove', move); hd.addEventListener('pointerup', up); hd.addEventListener('pointercancel', up);
+  });
+}
+addEventListener('resize', () => { for (const o of wins.values()) if (isSmall()) o.el.classList.add('max'); });
+
+function launchProject(id){
+  const p = proj(id); if (!p) return;
+  if (p.url) openApp('browser', id); else openApp('projects', id);
+}
+
+/* =====================================================================
+   APPS
+   ===================================================================== */
+const APPS = {};
+
+/* ---------- TERMINAL ---------- */
+APPS.terminal = { title:'nsh // terminal', icon:'terminal', w:740, h:460, render: Terminal };
+function Terminal(w){
+  w.body.innerHTML = `<div class="term"><div class="out"></div><div class="row"><span class="prompt"></span><input aria-label="Command input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"></div></div>`;
+  const root = w.body.firstElementChild, out = root.querySelector('.out'), input = root.querySelector('input'), promptEl = root.querySelector('.prompt');
+  const user = CONFIG.handle.toLowerCase();
+  let cwd = '~', busy = null;
+  const hist = []; let hi = 0;
+  const promptText = () => `${user}@nexus:${cwd}$`;
+  const setPrompt = () => { promptEl.textContent = promptText(); };
+  const scroll = () => { root.scrollTop = root.scrollHeight; };
+  const print = (t = '', cls = '') => { const d = document.createElement('div'); d.className = 'ln ' + cls; d.textContent = t; out.appendChild(d); scroll(); return d; };
+  const printHTML = h => { const d = document.createElement('div'); d.className = 'ln'; d.innerHTML = h; out.appendChild(d); scroll(); return d; };
+  setPrompt();
+
+  root.addEventListener('click', () => { if (!String(getSelection())) input.focus({ preventScroll:true }); });
+  w.onFocus = () => { if (!coarse.matches) input.focus({ preventScroll:true }); };
+
+  /* --- virtual filesystem --- */
+  const projFile = p => p.id + '.app';
+  const FILES = {
+    '~': ['about.txt','contact.txt','projects/','.plan'],
+    '~/projects': PROJECTS.map(projFile)
+  };
+  const readFile = (path) => {
+    path = path.replace(/^\.\//,'');
+    const full = path.startsWith('~') ? path : (cwd === '~' ? '~/' + path : cwd + '/' + path);
+    if (full === '~/about.txt') return [
+      `${CONFIG.handle} // ${CONFIG.profile.role}`, CONFIG.profile.status, '',
+      'TRAINING:', ...CONFIG.profile.training.map(t => '  - ' + t), '',
+      'LOADOUT: ' + CONFIG.profile.loadout.join(', ')
+    ];
+    if (full === '~/contact.txt') return [`github  ${CONFIG.github}`, `site    https://${CONFIG.host}`];
+    if (full === '~/.plan') return ['1. Break things.','2. Detect things.','3. Fix things.','4. Write it down so nobody has to do 1-3 again.'];
+    const m = full.match(/^~\/projects\/(.+)\.app$/);
+    if (m){ const p = proj(m[1]); if (p) return [
+      p.name + '  ::  ' + p.tag, ...(p.desc ? ['', p.desc] : []), '',
+      'stack:  ' + (p.stack.join(', ') || '-'), 'status: ' + (p.url ? 'ONLINE  ' + p.url : 'LOCAL'), ...(p.repo ? ['source: ' + p.repo] : []),
+      '', `run: open ${p.id}`
+    ]; }
+    return null;
+  };
+
+  /* --- commands --- */
+  const CMDS = {
+    help(){
+      const rows = [
+        ['help','this list'], ['whoami','who is running this deck'], ['ls [-a]','list files'], ['cd <dir>','change directory'],
+        ['cat <file>','print a file'], ['projects','list all projects'], ['open <app|project>','launch something'],
+        ['neofetch','system info'], ['theme [name]','switch color scheme'], ['crt [on|off]','toggle CRT effect'],
+        ['hack [target]','do a hacker thing'], ['history','command history'], ['clear','clear the screen'],
+        ['date','current time'], ['uptime','session uptime'], ['reboot','restart the deck'], ['shutdown','jack out'], ['exit','close this terminal']
+      ];
+      print('AVAILABLE COMMANDS','acc');
+      rows.forEach(([c,d]) => printHTML(`  <span class="ac2">${esc(c.padEnd(20))}</span><span class="dim">${esc(d)}</span>`));
+      print('Tab completes. Up/Down for history. Ctrl+C aborts. Ctrl+L clears.','dim');
+    },
+    whoami(){
+      printHTML(`<span class="acc">${esc(CONFIG.handle)}</span> <span class="dim">//</span> ${esc(CONFIG.profile.role)}`);
+      print(CONFIG.profile.status);
+      print(`try 'open dossier' for the full file`,'dim');
+    },
+    ls(args){
+      const all = args.includes('-a') || args.includes('-la') || args.includes('-al');
+      const target = args.find(a => !a.startsWith('-'));
+      let dir = cwd;
+      if (target){ const t = target.replace(/\/$/,''); dir = t === '~' ? '~' : (t === 'projects' || t === '~/projects') ? '~/projects' : null; }
+      if (!dir || !FILES[dir]){ print(`ls: cannot access '${target}': no such file or directory`,'err'); return; }
+      const items = FILES[dir].filter(f => all || !f.startsWith('.'));
+      printHTML(items.map(f => f.endsWith('/') ? `<span class="ac2">${esc(f)}</span>` : f.endsWith('.app') ? `<span class="ok">${esc(f)}</span>` : esc(f)).join('    '));
+    },
+    cd(args){
+      const t = (args[0] || '~').replace(/\/$/,'');
+      if (t === '~' || t === '..' && cwd === '~/projects' || t === '/') cwd = '~';
+      else if ((t === 'projects' && cwd === '~') || t === '~/projects') cwd = '~/projects';
+      else if (t === '..'){ /* already at home */ }
+      else { print(`cd: no such directory: ${t}`,'err'); return; }
+      setPrompt();
+    },
+    pwd(){ print(cwd.replace('~', '/home/' + user)); },
+    cat(args){
+      if (!args[0]){ print('cat: missing file operand','err'); return; }
+      const lines = readFile(args[0]);
+      if (!lines){ print(`cat: ${args[0]}: no such file`,'err'); return; }
+      lines.forEach(l => print(l));
+    },
+    projects(){
+      print('ID'.padEnd(14) + 'NAME'.padEnd(16) + 'STATUS','acc');
+      PROJECTS.forEach(p => printHTML(`${esc(p.id.padEnd(14))}${esc(p.name.padEnd(16))}${p.url ? '<span class="ok">ONLINE</span>' : '<span class="dim">LOCAL</span>'}`));
+      print(`open <id> to launch`,'dim');
+    },
+    open(args){
+      const t = (args[0] || '').toLowerCase().replace(/\.app$/,'');
+      if (!t){ print('open: what should I open? apps: terminal projects dossier system recycler, or any project id','err'); return; }
+      if (APPS[t] && t !== 'browser'){ print(`launching ${t}...`,'dim'); openApp(t); return; }
+      const p = findProject(t);
+      if (p){ print(`launching ${p.name}...`,'dim'); launchProject(p.id); return; }
+      print(`open: no app or project named '${t}'`,'err');
+    },
+    neofetch(){
+      const logo = [' ███╗   ██╗',' ████╗  ██║',' ██╔██╗ ██║',' ██║╚██╗██║',' ██║ ╚████║',' ╚═╝  ╚═══╝','','','','',''];
+      const kv = (k,v) => `<span class="acc">${esc(k)}</span>: ${esc(v)}`;
+      const info = [
+        `<span class="acc">${esc(user)}</span>@<span class="acc">nexus</span>`,
+        `<span class="dim">${'-'.repeat(user.length + 6)}</span>`,
+        kv('OS','NEXUS//OS 1.0.77'), kv('Host', CONFIG.host), kv('Kernel','6.6.6-cyberdeck'),
+        kv('Uptime', uptime()), kv('Shell','nsh 2.0'), kv('Theme', THEMES[S.theme].label),
+        kv('Resolution', `${innerWidth}x${innerHeight}`), kv('Projects', PROJECTS.length),
+        `<span class="sw" style="background:var(--accent)"></span><span class="sw" style="background:var(--accent-2)"></span><span class="sw" style="background:var(--alert)"></span><span class="sw" style="background:var(--ok)"></span><span class="sw" style="background:var(--ink)"></span>`
+      ];
+      for (let i = 0; i < info.length; i++) printHTML(`<span class="acc">${esc((logo[i] || '').padEnd(14))}</span>${info[i]}`);
+    },
+    theme(args){
+      const t = (args[0] || '').toLowerCase();
+      if (!t){ print('themes: ' + Object.keys(THEMES).join(', ') + `   (current: ${S.theme})`); return; }
+      if (!THEMES[t]){ print(`theme: unknown theme '${t}'`,'err'); return; }
+      setSetting('theme', t); print(`theme set to ${THEMES[t].label}`,'ok');
+    },
+    crt(args){
+      const v = (args[0] || '').toLowerCase();
+      const on = v === 'on' ? true : v === 'off' ? false : !S.crt;
+      setSetting('crt', on); print(`crt ${on ? 'on' : 'off'}`,'ok');
+    },
+    async hack(args){
+      const target = args.join(' ') || 'mainframe';
+      const ctl = busy = { abort:false };
+      const hexLine = () => { let s = '0x' + ((Math.random()*0xffffffff)>>>0).toString(16).padStart(8,'0') + '  '; for (let i = 0; i < 8; i++) s += ((Math.random()*256)|0).toString(16).padStart(2,'0') + ' '; return s; };
+      print(`[*] target acquired: ${target}`,'ac2'); await wait(300);
+      const stages = ['spoofing MAC address','routing through 7 proxy hops','fingerprinting ICE','injecting daemon','escalating privileges'];
+      for (const st of stages){
+        if (ctl.abort) break;
+        const ln = print('','acc');
+        for (let p = 0; p <= 20 && !ctl.abort; p++){
+          ln.textContent = `[${'█'.repeat(p)}${'░'.repeat(20-p)}] ${String(p*5).padStart(3)}%  ${st}`;
+          await wait(22 + Math.random()*45);
+        }
+        if (!ctl.abort && Math.random() < .5){ for (let i = 0; i < 2; i++){ print(hexLine(),'dim'); await wait(50); } }
+      }
+      if (ctl.abort){ print('^C','err'); print('[!] connection severed','err'); }
+      else { printHTML('<span class="big">ACCESS GRANTED</span>'); print(`[+] root shell established on ${target}`,'ok'); print('    (simulation. no packets were harmed.)','dim'); }
+      busy = null;
+    },
+    history(){ hist.forEach((h,i) => print(`${String(i+1).padStart(4)}  ${h}`)); },
+    clear(){ out.innerHTML = ''; },
+    date(){ print(new Date().toString()); },
+    uptime(){ print('up ' + uptime()); },
+    echo(args){ print(args.join(' ')); },
+    sudo(){ print(`${user} is not in the sudoers file. This incident will be reported.`,'err'); },
+    rm(){ print('rm: permission denied: ICE active on this volume','err'); },
+    reboot(){ print('rebooting...','dim'); setTimeout(() => location.reload(), 400); },
+    shutdown(){ shutdown(); },
+    exit(){ closeWin(w); }
+  };
+  CMDS.disconnect = CMDS.shutdown; CMDS.dir = CMDS.ls; CMDS.cls = CMDS.clear; CMDS.man = CMDS.help;
+
+  async function run(line){
+    const parts = line.trim().split(/\s+/);
+    const cmd = (parts.shift() || '').toLowerCase();
+    if (!cmd) return;
+    const fn = CMDS[cmd];
+    if (!fn){ print(`nsh: command not found: ${cmd}`,'err'); print(`type 'help' for a list of commands`,'dim'); return; }
+    try { await fn(parts); } catch (err){ print(String(err),'err'); busy = null; }
+  }
+  function complete(){
+    const v = input.value, parts = v.split(/\s+/);
+    const isCmd = parts.length <= 1;
+    const word = parts[parts.length - 1] || '';
+    let pool;
+    if (isCmd) pool = Object.keys(CMDS);
+    else if (['open'].includes(parts[0])) pool = [...Object.keys(APPS).filter(a => a !== 'browser'), ...PROJECTS.map(p => p.id)];
+    else if (['theme'].includes(parts[0])) pool = Object.keys(THEMES);
+    else pool = [...FILES[cwd], ...(cwd === '~' ? FILES['~/projects'].map(f => 'projects/' + f) : [])];
+    const hits = pool.filter(x => x.startsWith(word));
+    if (hits.length === 1){ parts[parts.length - 1] = hits[0]; input.value = parts.join(' ') + (hits[0].endsWith('/') ? '' : ' '); }
+    else if (hits.length > 1){
+      printHTML(`<span class="acc">${esc(promptText())}</span> ${esc(v)}`); print(hits.join('    '),'ac2');
+      let pre = hits[0]; for (const hh of hits) while (!hh.startsWith(pre)) pre = pre.slice(0,-1);
+      if (pre.length > word.length){ parts[parts.length - 1] = pre; input.value = parts.join(' '); }
+    }
+  }
+  input.addEventListener('keydown', async e => {
+    if (e.ctrlKey && (e.key === 'c' || e.key === 'C')){
+      if (busy) busy.abort = true;
+      else if (!String(getSelection())){ printHTML(`<span class="acc">${esc(promptText())}</span> ${esc(input.value)}^C`); input.value = ''; }
+      e.preventDefault(); return;
+    }
+    if (e.ctrlKey && (e.key === 'l' || e.key === 'L')){ e.preventDefault(); out.innerHTML = ''; return; }
+    if (busy){ e.preventDefault(); return; }
+    if (e.key === 'Enter'){
+      e.preventDefault();
+      const line = input.value; input.value = '';
+      printHTML(`<span class="acc">${esc(promptText())}</span> ${esc(line)}`);
+      if (line.trim()){ hist.push(line); }
+      hi = hist.length;
+      input.readOnly = true;
+      await run(line);
+      input.readOnly = false;
+      if (wins.has(w.id)){ scroll(); if (w.el.classList.contains('active') && !coarse.matches) input.focus({ preventScroll:true }); }
+    } else if (e.key === 'ArrowUp'){
+      e.preventDefault(); if (hi > 0){ hi--; input.value = hist[hi]; }
+    } else if (e.key === 'ArrowDown'){
+      e.preventDefault(); if (hi < hist.length - 1){ hi++; input.value = hist[hi]; } else { hi = hist.length; input.value = ''; }
+    } else if (e.key === 'Tab'){
+      e.preventDefault(); complete();
+    }
+  });
+  w.cleanup.push(() => { if (busy) busy.abort = true; });
+
+  // MOTD
+  printHTML(`<span class="acc">NEXUS//OS</span> nsh 2.0 <span class="dim">// authorized netrunners only</span>`);
+  print(`last login: ${new Date(Date.now() - 864e5*3).toDateString()} from 10.0.77.1`,'dim');
+  printHTML(`type <span class="ac2">help</span> to see what this deck can do, or <span class="ac2">projects</span> to see what I've built.`);
+  print('');
+}
+
+/* ---------- PROJECTS ---------- */
+APPS.projects = {
+  title:'~/projects', icon:'folder', w:860, h:540, single:true,
+  render(w, arg){
+    w.body.innerHTML = `<div class="proj"><div class="proj-list" role="listbox" aria-label="Projects"></div><div class="proj-detail" aria-live="polite"></div></div>`;
+    const list = w.body.querySelector('.proj-list'), detail = w.body.querySelector('.proj-detail');
+    PROJECTS.forEach(p => {
+      const b = document.createElement('button');
+      b.className = 'proj-row'; b.dataset.id = p.id; b.setAttribute('role','option');
+      b.innerHTML = `${svg(p.icon)}<span class="nm"></span><span class="st ${p.url ? 'on' : ''}">${p.url ? 'ONLINE' : 'LOCAL'}</span>`;
+      b.querySelector('.nm').textContent = p.name;
+      b.addEventListener('click', () => select(p.id));
+      b.addEventListener('dblclick', () => launchProject(p.id));
+      list.appendChild(b);
+    });
+    function select(id){
+      const p = proj(id) || PROJECTS[0]; if (!p) return;
+      list.querySelectorAll('.proj-row').forEach(r => { const on = r.dataset.id === p.id; r.classList.toggle('sel', on); r.setAttribute('aria-selected', on); });
+      const i = PROJECTS.indexOf(p) + 1;
+      detail.innerHTML = `<div class="bigicon">${svg(p.icon)}</div>
+        <div class="kicker">PROJECT // ${String(i).padStart(2,'0')} of ${String(PROJECTS.length).padStart(2,'0')}</div>
+        <h2></h2><div class="tag"></div><p class="prose desc"></p>
+        <div class="chips"></div><div class="btns"></div>`;
+      detail.querySelector('h2').textContent = p.name;
+      detail.querySelector('.tag').textContent = p.tag;
+      const d = detail.querySelector('.desc'); if (p.desc) d.textContent = p.desc; else d.remove();
+      const chips = detail.querySelector('.chips');
+      p.stack.forEach(s => { const c = document.createElement('span'); c.className = 'chip'; c.textContent = s; chips.appendChild(c); });
+      const btns = detail.querySelector('.btns');
+      if (p.url){
+        const b = document.createElement('button'); b.className = 'cbtn'; b.innerHTML = svg('play') + 'LAUNCH';
+        b.addEventListener('click', () => openApp('browser', p.id)); btns.appendChild(b);
+      }
+      if (p.repo){
+        const a = document.createElement('a'); a.className = 'cbtn ghost'; a.href = p.repo; a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = svg('code') + 'SOURCE'; btns.appendChild(a);
+      }
+      if (!p.url && !p.repo){
+        const n = document.createElement('div'); n.className = 'note'; n.textContent = '// runs locally. no public build on this node.'; detail.appendChild(n);
+      }
+      detail.scrollTop = 0;
+    }
+    w.select = select;
+    select(arg || PROJECTS[0]?.id);
+  },
+  onReopen(w, arg){ if (arg && w.select) w.select(arg); }
+};
+
+/* ---------- BROWSER (netlink) ---------- */
+APPS.browser = {
+  title: id => `netlink // ${proj(id)?.name || 'web'}`,
+  icon: id => proj(id)?.icon || 'globe',
+  w:1000, h:660,
+  render(w, id){
+    const p = proj(id);
+    if (!p || !p.url){ w.body.innerHTML = `<div class="sys"><p class="prose">No public build linked.</p></div>`; return; }
+    w.body.innerHTML = `<div class="browser"><div class="bbar">
+        <button data-a="reload" aria-label="Reload">${svg('reboot')}</button>
+        <div class="addr"></div>
+        <a data-a="ext" target="_blank" rel="noopener" aria-label="Open in new tab" title="Open in new tab">${svg('external')}</a>
+      </div><iframe title="" allow="fullscreen"></iframe><div class="linking">ESTABLISHING LINK<span class="cursor"></span></div></div>`;
+    const frame = w.body.querySelector('iframe'), linking = w.body.querySelector('.linking');
+    w.body.querySelector('.addr').textContent = p.url;
+    w.body.querySelector('[data-a="ext"]').href = p.url;
+    frame.title = p.name;
+    frame.addEventListener('load', () => linking.classList.add('done'));
+    setTimeout(() => linking.classList.add('done'), 4000);
+    frame.src = p.url;
+    w.body.querySelector('[data-a="reload"]').addEventListener('click', () => { linking.classList.remove('done'); frame.src = p.url; });
+  }
+};
+
+/* ---------- DOSSIER ---------- */
+APPS.dossier = {
+  title:'whoami.dossier', icon:'dossier', w:620, h:560, single:true,
+  render(w){
+    const P = CONFIG.profile;
+    w.body.innerHTML = `<div class="dossier">
+      <div class="stamp">CLASSIFIED</div>
+      <div class="kicker">SUBJECT FILE // NX-0451</div>
+      <div class="glitch" data-text=""></div>
+      <div class="tagline"></div>
+      <dl class="dtable">
+        <dt>REAL NAME</dt><dd><span class="redact" tabindex="0" role="button" aria-label="Declassify name"></span></dd>
+        <dt>CLASS</dt><dd class="role"></dd>
+        <dt>TRAINING</dt><dd class="training"></dd>
+        <dt>LOADOUT</dt><dd><div class="chips"></div></dd>
+        <dt>KNOWN WORKS</dt><dd>${PROJECTS.length} projects on file. <button class="linkbtn" data-open="projects">open ~/projects</button></dd>
+        <dt>CONTACT</dt><dd><a target="_blank" rel="noopener"></a></dd>
+      </dl></div>`;
+    const g = w.body.querySelector('.glitch'); g.textContent = CONFIG.handle.toUpperCase(); g.dataset.text = CONFIG.handle.toUpperCase();
+    w.body.querySelector('.tagline').textContent = P.status;
+    const red = w.body.querySelector('.redact'); red.textContent = P.name;
+    const flip = () => red.classList.toggle('show');
+    red.addEventListener('click', flip); red.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); flip(); } });
+    w.body.querySelector('.role').textContent = P.role;
+    const tr = w.body.querySelector('.training'); P.training.forEach(t => { const d = document.createElement('div'); d.textContent = t; tr.appendChild(d); });
+    const chips = w.body.querySelector('.chips'); P.loadout.forEach(s => { const c = document.createElement('span'); c.className = 'chip'; c.textContent = s; chips.appendChild(c); });
+    const a = w.body.querySelector('dd a'); a.href = CONFIG.github; a.textContent = CONFIG.github.replace(/^https?:\/\//,'');
+    w.body.querySelector('[data-open="projects"]').addEventListener('click', () => openApp('projects'));
+  }
+};
+
+/* ---------- SYSTEM ---------- */
+APPS.system = {
+  title:'system // config', icon:'system', w:560, h:600, single:true,
+  render(w){
+    const draw = () => {
+      const tg = (k, label, sub) => `<div class="tgl"><div>${label}<small>${sub}</small></div><button class="switch" role="switch" aria-checked="${!!S[k]}" aria-label="${label}" data-k="${k}"></button></div>`;
+      w.body.innerHTML = `<div class="sys">
+        <h3>COLOR SCHEME</h3>
+        <div class="themes">${Object.entries(THEMES).map(([k,t]) => `<button class="theme-btn ${S.theme === k ? 'on' : ''}" data-theme="${k}" aria-pressed="${S.theme === k}"><span class="sw">${t.sw.map(c => `<i style="background:${c}"></i>`).join('')}</span>${t.label}</button>`).join('')}</div>
+        <h3>DISPLAY</h3>
+        ${tg('crt','CRT scanlines','Scanlines, vignette and the rolling bar')}
+        ${tg('flicker','Phosphor flicker','A subtle brightness wobble (needs CRT)')}
+        ${tg('boot','Boot sequence','Show the BIOS screen on load')}
+        ${tg('saver','Screensaver','Lock the session after 2 minutes idle')}
+        <h3>ABOUT THIS DECK</h3>
+        <div class="sysinfo">NEXUS//OS 1.0.77 &middot; kernel 6.6.6-cyberdeck<br>Host: ${esc(CONFIG.host)}<br>Display: ${innerWidth}&times;${innerHeight} @ ${Math.round((devicePixelRatio||1)*100)}%<br>Uptime: ${uptime()}</div>
+        <div class="btns"><button class="cbtn ghost" data-act="reboot">${svg('reboot')}REBOOT</button><button class="cbtn ghost" data-act="shutdown">${svg('power')}JACK OUT</button></div>
+      </div>`;
+      w.body.querySelectorAll('.theme-btn').forEach(b => b.addEventListener('click', () => setSetting('theme', b.dataset.theme)));
+      w.body.querySelectorAll('.switch').forEach(b => b.addEventListener('click', () => setSetting(b.dataset.k, !S[b.dataset.k])));
+      w.body.querySelector('[data-act="reboot"]').addEventListener('click', () => location.reload());
+      w.body.querySelector('[data-act="shutdown"]').addEventListener('click', shutdown);
+    };
+    draw();
+    const onChange = () => { const st = w.body.scrollTop; draw(); w.body.scrollTop = st; };
+    settingsListeners.add(onChange);
+    w.cleanup.push(() => settingsListeners.delete(onChange));
+  }
+};
+
+/* ---------- RECYCLER ---------- */
+APPS.recycler = {
+  title:'recycler', icon:'trash', w:560, h:400, single:true,
+  render(w){
+    const JUNK = [
+      ['printer_driver_2009_FINAL.exe','2.4 MB','Fixes nothing. Installs a toolbar.'],
+      ['passwords.txt','1 KB','Nice try.'],
+      ['RE_RE_RE_FW_reply_all.eml','88 KB','Someone replied-all to the entire org. Again.'],
+      ['script_final_v3_REAL.py','14 KB','It worked on my machine.'],
+      ['Y2K_patch.bat','3 KB','Still on standby. Just in case.'],
+      ['dial_up_handshake.wav','640 KB','screeeeech... bong... krrrrrr...'],
+      ['have_you_tried_turning_it_off.txt','2 KB','The oldest exploit in the book. Still works.']
+    ];
+    w.body.innerHTML = `<div class="rec"><div class="rec-head"><span>NAME</span><span>SIZE</span></div><div class="rec-list"></div>
+      <div class="rec-status"><span class="msg">${JUNK.length} items. Click one to inspect.</span><button>EMPTY</button></div></div>`;
+    const list = w.body.querySelector('.rec-list'), msg = w.body.querySelector('.msg');
+    JUNK.forEach(([n, s, m]) => {
+      const b = document.createElement('button'); b.className = 'rec-row';
+      b.innerHTML = `<span>${svg('file')}<span class="nm"></span></span><span>${esc(s)}</span>`;
+      b.querySelector('.nm').textContent = n;
+      b.addEventListener('click', () => { msg.textContent = '> ' + m; });
+      list.appendChild(b);
+    });
+    w.body.querySelector('.rec-status button').addEventListener('click', () => { msg.textContent = '> Permission denied. Some artifacts must be preserved for science.'; });
+  }
+};
+
+/* =====================================================================
+   DESKTOP + START MENU + TASKBAR
+   ===================================================================== */
+const DESKTOP = [
+  { label:'Terminal', icon:'terminal', run: () => openApp('terminal') },
+  { label:'Projects', icon:'folder', run: () => openApp('projects') },
+  { label:'Dossier', icon:'dossier', run: () => openApp('dossier') },
+  ...PROJECTS.filter(p => p.url).map(p => ({ label: p.name, icon: p.icon, run: () => launchProject(p.id) })),
+  { label:'System', icon:'system', run: () => openApp('system') },
+  { label:'Recycler', icon:'trash', run: () => openApp('recycler') }
+];
+function buildDesktop(){
+  const d = $('#desktop');
+  DESKTOP.forEach(item => {
+    const b = document.createElement('button');
+    b.className = 'icon'; b.setAttribute('role','listitem'); b.innerHTML = svg(item.icon) + '<span></span>';
+    b.querySelector('span').textContent = item.label;
+    b.addEventListener('click', () => {
+      if (coarse.matches){ item.run(); return; }
+      d.querySelectorAll('.icon.sel').forEach(x => x.classList.remove('sel')); b.classList.add('sel');
+    });
+    b.addEventListener('dblclick', item.run);
+    b.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); item.run(); } });
+    d.appendChild(b);
+  });
+  d.addEventListener('pointerdown', e => { if (e.target === d) d.querySelectorAll('.icon.sel').forEach(x => x.classList.remove('sel')); });
+}
+
+const sm = $('#startMenu'), sb = $('#startBtn');
+function toggleStart(force){
+  const open = force === undefined ? !sm.classList.contains('open') : force;
+  sm.classList.toggle('open', open); sb.classList.toggle('on', open); sb.setAttribute('aria-expanded', String(open));
+  if (open && !coarse.matches) sm.querySelector('.sm-item')?.focus({ preventScroll:true });
+}
+function buildStart(){
+  $('#smHandle').textContent = CONFIG.handle.toUpperCase();
+  const items = [
+    ['terminal','Terminal','`', () => openApp('terminal')],
+    ['folder','Projects','', () => openApp('projects')],
+    ['dossier','Dossier','', () => openApp('dossier')],
+    ['system','System','', () => openApp('system')],
+    ['trash','Recycler','', () => openApp('recycler')],
+    null,
+    ['reboot','Reboot','', () => location.reload()],
+    ['power','Jack out','', shutdown]
+  ];
+  const list = $('#smList');
+  items.forEach(it => {
+    if (!it){ const s = document.createElement('div'); s.className = 'sm-sep'; list.appendChild(s); return; }
+    const [ic, label, key, fn] = it;
+    const b = document.createElement('button'); b.className = 'sm-item'; b.setAttribute('role','menuitem');
+    b.innerHTML = svg(ic) + '<span></span>' + (key ? `<small>${esc(key)}</small>` : '');
+    b.querySelector('span').textContent = label;
+    b.addEventListener('click', () => { toggleStart(false); fn(); });
+    list.appendChild(b);
+  });
+  sb.addEventListener('click', e => { e.stopPropagation(); toggleStart(); });
+  document.addEventListener('pointerdown', e => { if (sm.classList.contains('open') && !sm.contains(e.target) && !sb.contains(e.target)) toggleStart(false); });
+  sm.addEventListener('keydown', e => {
+    const its = [...sm.querySelectorAll('.sm-item')], i = its.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown'){ e.preventDefault(); its[(i + 1) % its.length].focus(); }
+    if (e.key === 'ArrowUp'){ e.preventDefault(); its[(i - 1 + its.length) % its.length].focus(); }
+  });
+}
+function startClock(){
+  const c = $('#clock');
+  const tick = () => { const d = new Date(); c.textContent = [d.getHours(), d.getMinutes(), d.getSeconds()].map(n => String(n).padStart(2,'0')).join(':'); };
+  tick(); setInterval(tick, 1000);
+}
+
+/* global keys */
+addEventListener('keydown', e => {
+  if (e.key === 'Escape' && sm.classList.contains('open')){ toggleStart(false); sb.focus(); return; }
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '') || document.activeElement?.isContentEditable;
+  if (!typing && (e.key === '`' || e.key === '~') && !$('#boot')){ e.preventDefault(); openApp('terminal'); }
+});
+
+/* =====================================================================
+   SCREENSAVER
+   ===================================================================== */
+let idleT = 0, saverOn = false, saverRaf = 0;
+function startSaver(){
+  if (saverOn || document.hidden || $('#boot') || !$('#shutdown').hidden) return;
+  saverOn = true;
+  const c = $('#saver'), ctx = c.getContext('2d');
+  const W = c.width = innerWidth, H = c.height = innerHeight, fs = 16, cols = Math.ceil(W/fs);
+  const drops = Array.from({ length: cols }, () => Math.random()*-60);
+  const color = getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#fcee0a';
+  const chars = '0123456789ABCDEF<>/\\|=+*#';
+  c.style.display = 'block'; ctx.fillStyle = '#000'; ctx.fillRect(0,0,W,H);
+  let last = 0;
+  const step = now => {
+    saverRaf = requestAnimationFrame(step);
+    if (now - last < 50) return; last = now;
+    ctx.fillStyle = 'rgba(0,0,0,.09)'; ctx.fillRect(0,0,W,H);
+    ctx.font = fs + 'px "Share Tech Mono", monospace'; ctx.fillStyle = color; ctx.textAlign = 'start';
+    for (let i = 0; i < cols; i++){
+      const y = drops[i]*fs;
+      if (y > 0) ctx.fillText(chars[Math.random()*chars.length|0], i*fs, y);
+      if (y > H && Math.random() > .975) drops[i] = 0;
+      drops[i] += 1;
+    }
+    const bw = Math.min(440, W - 40), bx = (W - bw)/2, by = H/2 - 40;
+    ctx.fillStyle = 'rgba(0,0,0,.85)'; ctx.fillRect(bx, by, bw, 80);
+    ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.strokeRect(bx + .5, by + .5, bw - 1, 79);
+    ctx.fillStyle = color; ctx.textAlign = 'center';
+    ctx.font = '900 20px Orbitron, sans-serif'; ctx.fillText('SESSION LOCKED', W/2, H/2 - 4);
+    ctx.font = '14px "Share Tech Mono", monospace'; ctx.fillText('move or press any key to resume', W/2, H/2 + 22);
+  };
+  saverRaf = requestAnimationFrame(step);
+}
+function stopSaver(){ saverOn = false; cancelAnimationFrame(saverRaf); $('#saver').style.display = 'none'; }
+function resetIdle(){
+  clearTimeout(idleT);
+  if (saverOn) stopSaver();
+  if (S.saver && !reduceMotion) idleT = setTimeout(startSaver, 120000);
+}
+['pointermove','pointerdown','keydown','wheel','touchstart'].forEach(ev => addEventListener(ev, resetIdle, { passive:true }));
+
+/* =====================================================================
+   BOOT + SHUTDOWN
+   ===================================================================== */
+async function boot(){
+  const el = $('#boot');
+  if (!S.boot){ el.remove(); return; }
+  const pre = el.querySelector('pre');
+  let skip = false;
+  const doSkip = () => { skip = true; };
+  el.addEventListener('pointerdown', doSkip);
+  addEventListener('keydown', doSkip);
+  const sleep = ms => skip ? Promise.resolve() : wait(ms);
+  const line = (s = '') => { pre.textContent += s + '\n'; };
+  line('NEXUS BIOS v2.0.77   (C) 1987-2077 NexusFang Cybernetics'); await sleep(260);
+  line(''); line('CPU: NX-9000 NEURAL COPROCESSOR @ 77.7 MHz'); await sleep(200);
+  const base = pre.textContent;
+  for (let k = 0; k <= 65536 && !skip; k += 4096){ pre.textContent = base + `Memory test: ${k}K`; await sleep(28); }
+  pre.textContent = base + 'Memory test: 65536K OK\n';
+  line(''); line('Detecting cyberdeck interfaces...'); await sleep(240);
+  const devs = [['Neural link','OK'],['ICE countermeasures','OK'],['Proxy chain (7 hops)','OK'],['Coffee subsystem','LOW']];
+  for (const [d, s] of devs){ line(`  > ${d.padEnd(24,'.')} [ ${s} ]`); await sleep(150); }
+  line(''); line('Mounting /dev/nexus ......... done'); await sleep(160);
+  line('Loading NEXUS//OS kernel 6.6.6-cyberdeck'); await sleep(420);
+  el.querySelector('.boot-logo').hidden = false; await sleep(1100);
+  el.removeEventListener('pointerdown', doSkip); removeEventListener('keydown', doSkip);
+  el.classList.add('out');
+  await wait(reduceMotion ? 0 : 480);
+  el.remove();
+}
+async function shutdown(){
+  toggleStart(false);
+  const el = $('#shutdown'); if (!el.hidden) return;
+  const pre = el.querySelector('pre'), safe = el.querySelector('.safe');
+  pre.textContent = ''; safe.hidden = true; el.hidden = false;
+  for (const l of ['Terminating user processes','Flushing neural buffers','Wiping session traces','Disconnecting from the net']){
+    pre.textContent += `${l.padEnd(30,'.')} [ OK ]\n`; await wait(380);
+  }
+  await wait(300); pre.textContent = ''; safe.hidden = false;
+  el.addEventListener('click', () => location.reload(), { once:true });
+}
+
+/* =====================================================================
+   INIT
+   ===================================================================== */
+applySettings();
+BG.init();
+buildDesktop();
+buildStart();
+startClock();
+resetIdle();
+boot().then(() => { if (!isSmall()) openApp('terminal'); });
+})();
+</script>
+</body>
+</html>
