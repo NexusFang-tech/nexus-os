@@ -7,6 +7,7 @@ NF.register({
     body.innerHTML = `<div class="tm" tabindex="-1"><div class="tm-out" aria-live="polite"></div><label class="tm-in"><span class="tm-ps">matt@nexus:~$</span><input spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Terminal input"></label></div>`;
     const out = body.querySelector('.tm-out'), inp = body.querySelector('input'), tm = body.querySelector('.tm');
     const hist = []; let hi = 0, busy = false;
+    let typed = false;
     const say = (h, cls = '') => { const d = document.createElement('div'); d.className = 'tm-l ' + cls; d.innerHTML = h; out.appendChild(d); tm.scrollTop = tm.scrollHeight };
     const slug = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
     const targets = () => [...Object.keys(NF.apps), ...D.projects.map(p => slug(p.name))];
@@ -14,7 +15,7 @@ NF.register({
       'about.txt': () => `${esc(D.profile.name)} · ${esc(D.profile.role)} · ${esc(D.profile.location)}\nEx-MSP help desk tech. AAS in Cybersecurity + Penetration Testing certificate (Wake Tech, 2025).\nI build free, open-source security tools for normal people and the IT folks who protect them.`,
       'now.md': () => `# now (updated ${esc(D.now.updated)})\n- building: ${esc(D.now.building)}\n- writing:  ${esc(D.now.writing)}\n- studying: ${esc(D.now.studying)}`,
       'skills.txt': () => SKILLS.map(([a, b]) => `${a.padEnd(18)} ${b}`).join('\n'),
-      'contact.txt': () => `github  ${esc(D.profile.github)}` + (D.profile.x ? `\nx       https://x.com/${esc(D.profile.x)}` : '') + (D.profile.email ? `\nemail   ${esc(D.profile.email)}` : ''),
+      'contact.txt': () => `github  ${esc(D.profile.github)}` + (NF.xHandle() ? `\nx       https://x.com/${esc(NF.xHandle())}` : '') + (D.profile.email ? `\nemail   ${esc(D.profile.email)}` : ''),
     };
     const SKILLS = [['Detection', 'Sigma, MITRE ATT&CK, Windows event logs'], ['Cloud identity', 'Entra ID, Microsoft 365, hybrid Active Directory'], ['Offense', 'Penetration testing methodology, recon'], ['Languages', 'Go, Python, JavaScript, PowerShell'], ['Ops', '80-user hybrid environment, MSP help desk'], ['AI security', 'Prompt injection research']];
     const C = {
@@ -34,15 +35,16 @@ NF.register({
       crt: a => { NF.set('crt', a[0] === 'on' ? 'on' : 'off'); say(`crt ${a[0] === 'on' ? 'on' : 'off'}`) },
       lock: () => NF.lock(),
       echo: a => say(esc(a.join(' '))),
-      neofetch: () => say(`<span class="tm-a">   .-""""-.     </span>  <b>matt</b>@<b>nexus</b>
+      neofetch: () => say((typed = true, '') + `<span class="tm-a">   .-""""-.     </span>  <b>matt</b>@<b>nexus</b>
 <span class="tm-a">  / .-""-. \\    </span>  ─────────────
 <span class="tm-a"> / / .--. \\ \\   </span>  OS: NEXUS//OS v2.0 (browser)
 <span class="tm-a">| | | () | | |  </span>  Host: ${esc(D.profile.location)}
 <span class="tm-a">| | '.__.' | |  </span>  Role: ${esc(D.profile.role)}
 <span class="tm-a"> \\ '.____.' /   </span>  Shipped: ${D.projects.length} tools
 <span class="tm-a">  '.______.'    </span>  Shell: nfsh · Theme: ${esc(NF.S.accent)}
-                  Uptime: ${Math.round(performance.now() / 60000)} min`),
-      sudo: a => a.join(' ') === 'hire-me' ? (say('[sudo] password for recruiter: ********\nAccess granted. Opening contact card…', 'ok'), NF.open('about')) : say(`sudo: ${esc(a.join(' '))}: permission denied (nice try)`, 'err'),
+                  Uptime: ${Math.round(performance.now() / 60000)} min`, NF.calm() ? '' : 'type'),
+      sudo: a => { const w = body.closest('.win'); if (w && !NF.calm()) { w.classList.remove('glitch'); void w.offsetWidth; w.classList.add('glitch') }
+        a.join(' ') === 'hire-me' ? (say('[sudo] password for recruiter: ********\nAccess granted. Opening contact card…', 'ok type'), setTimeout(() => NF.open('about'), 450)) : say(`sudo: ${esc(a.join(' '))}: permission denied (nice try)`, 'err') },
       rm: () => say('rm: this is a portfolio, not a target. Nothing was harmed.', 'err'),
       exit: () => NF.close('terminal'),
     };

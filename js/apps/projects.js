@@ -38,7 +38,9 @@ NF.register({
           ${p.app ? `<button class="pri" data-open="${esc(p.app)}">${p.app === 'dossier' ? 'Run it here' : 'Try the demo'}</button>` : ''}
           ${p.live ? `<a href="${esc(p.live)}" target="_blank" rel="noopener">Open live site</a>` : ''}
           <a href="${esc(repo)}" target="_blank" rel="noopener">${p.repo ? 'View source' : 'Find on GitHub'}</a>
+          <button class="cp" aria-label="Copy link"><span class="lb">Copy link</span><span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Copied</span></button>
         </div>`;
+      NF.copyBtn(det.querySelector('.cp'), p.live || repo);
       det.querySelector('.px-back').onclick = () => { cur = null; drawList(); drawDetail() };
     }
     side.onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; cat = b.dataset.c; drawSide(); drawList() };

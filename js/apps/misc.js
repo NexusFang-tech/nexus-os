@@ -35,7 +35,7 @@ NF.register({
     const skills = [['Detection engineering', ['Sigma', 'MITRE ATT&CK', 'Windows event logs']], ['Identity & cloud', ['Entra ID', 'Microsoft 365', 'Hybrid AD']], ['Offensive', ['Pen testing methodology', 'Recon']], ['Code', ['Go', 'Python', 'JavaScript', 'PowerShell']], ['AI security', ['Prompt injection research']]];
     body.innerHTML = `<div class="ab">
       <header class="ab-hd"><svg class="ab-fp" viewBox="0 0 300 360" aria-hidden="true"></svg><div><h2>${esc(p.name)}</h2><p>${esc(p.role)} · ${esc(p.location)}</p>
-        <div class="ab-links"><a href="${esc(p.github)}" target="_blank" rel="noopener">GitHub</a>${p.x ? `<a href="https://x.com/${esc(p.x)}" target="_blank" rel="noopener">X @${esc(p.x)}</a>` : ''}${p.email ? `<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>` : ''}</div></div></header>
+        <div class="ab-links"><a href="${esc(p.github)}" target="_blank" rel="noopener">GitHub</a>${NF.xHandle() ? `<a href="https://x.com/${esc(NF.xHandle())}" target="_blank" rel="noopener">X @${esc(NF.xHandle())}</a>` : ''}${p.email ? `<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>` : ''}</div></div></header>
       <h3>How I got here</h3>
       <ol class="ab-path">${path.map(([a, b]) => `<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}</ol>
       <h3>What I work with</h3>
@@ -69,6 +69,13 @@ NF.register({
       <h3>Effects</h3>${opt('crt', [['off', 'CRT off'], ['on', 'CRT scanlines']])}${opt('motion', [['on', 'Motion on'], ['off', 'Reduce motion']])}
       <h3>Startup</h3>${opt('boot', [['on', 'Show boot screen'], ['off', 'Skip boot']])}
       <p class="st-note">Saved in this browser only.</p></div>`;
-    body.onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; NF.set(b.dataset.k, b.dataset.v); body.querySelectorAll(`[data-k="${b.dataset.k}"]`).forEach(x => x.setAttribute('aria-checked', x === b)) };
+    const slide = (row, now) => { let ind = row.querySelector('.st-ind'); if (!ind) { ind = document.createElement('i'); ind.className = 'st-ind'; row.prepend(ind) }
+      const b = row.querySelector('[aria-checked=true]'); if (!b) return; if (now) ind.style.transition = 'none';
+      Object.assign(ind.style, {left: b.offsetLeft + 'px', top: b.offsetTop + 'px', width: b.offsetWidth + 'px', height: b.offsetHeight + 'px'});
+      if (now) requestAnimationFrame(() => ind.style.transition = '') };
+    body.onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; NF.set(b.dataset.k, b.dataset.v); body.querySelectorAll(`[data-k="${b.dataset.k}"]`).forEach(x => x.setAttribute('aria-checked', x === b)); slide(b.closest('.st-row')) };
+    requestAnimationFrame(() => body.querySelectorAll('.st-row').forEach(r => slide(r, true)));
+    const ro = new ResizeObserver(() => body.querySelectorAll('.st-row').forEach(r => slide(r, true))); ro.observe(body);
+    return {destroy() { ro.disconnect() }};
   }
 });

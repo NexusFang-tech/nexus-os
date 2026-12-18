@@ -76,7 +76,8 @@ detection:
     const ta = body.querySelector('.lab-y'), rows = body.querySelector('.lab-rows'), al = body.querySelector('.lab-alerts'), msg = body.querySelector('.lab-msg');
     const short = s => String(s).split('\\').pop();
     function drawRows(hit = new Set()) {
-      rows.innerHTML = EV.map((e, i) => `<div class="lab-row ${hit.has(i) ? 'hit' : ''}"><span class="mono">${esc(e.t.slice(11))}</span><span class="lab-id">${e.EventID}</span><span><b>${esc(e.msg)}</b><small>${esc([e.Computer, e.User, e.IpAddress, e.TargetUserName, e.TargetGroup, e.NewProcessName && short(e.NewProcessName), e.CommandLine && e.CommandLine.slice(0, 60)].filter(Boolean).join(' · '))}</small></span></div>`).join('');
+      const order = [...hit].sort((a, b) => a - b);
+      rows.innerHTML = EV.map((e, i) => `<div class="lab-row ${hit.has(i) ? 'hit' : ''}"${hit.has(i) ? ` style="animation-delay:${order.indexOf(i) * 70}ms"` : ''}><span class="mono">${esc(e.t.slice(11))}</span><span class="lab-id">${e.EventID}</span><span><b>${esc(e.msg)}</b><small>${esc([e.Computer, e.User, e.IpAddress, e.TargetUserName, e.TargetGroup, e.NewProcessName && short(e.NewProcessName), e.CommandLine && e.CommandLine.slice(0, 60)].filter(Boolean).join(' · '))}</small></span></div>`).join('');
     }
     function parse(y) {
       const r = {title: '', level: 'medium', tags: [], sel: {}, cond: 'selection'};

@@ -31,7 +31,7 @@ window.NF = (() => {
   function print(svg, seed, uid, stroke = '#14202c') {
     const R = rng(seed), cx = 150 + (R() - .5) * 30, cy = 170 + (R() - .5) * 30, type = R();
     const p = [R() * 6, R() * 6, R() * 6, R() * 6], dx = (R() - .5) * 1.4, dy = (R() - .5) * 1 + .4, lean = (R() - .5) * .4;
-    let o = `<defs><clipPath id="t${uid}"><path d="M150 14C238 14 276 96 276 200C276 300 222 350 150 350C78 350 24 300 24 200C24 96 62 14 150 14Z"/></clipPath></defs><g clip-path="url(#t${uid})" fill="none" stroke="${stroke}" stroke-width="2.3" stroke-linecap="round">`;
+    let o = `<defs><clipPath id="t${uid}"><path d="M150 14C238 14 276 96 276 200C276 300 222 350 150 350C78 350 24 300 24 200C24 96 62 14 150 14Z"/></clipPath></defs><g clip-path="url(#t${uid})" fill="none" style="stroke:${stroke}" stroke-width="2.3" stroke-linecap="round">`;
     for (let i = 1; i <= 44; i++) {
       const r = i * 5.1, ox = cx + dx * i, oy = cy + dy * i, pts = [];
       for (let a = 0; a <= 96; a++) {
@@ -49,13 +49,30 @@ window.NF = (() => {
   }
   const MATT = 0x4E584653; // fixed seed: Matt's print
 
+  /* ---------- motion helpers ---------- */
+  const calm = () => S.motion === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function countUp(el, to, dur = 1000) {
+    if (calm()) { el.textContent = to; return }
+    const t0 = performance.now();
+    const f = now => { const k = Math.min(1, (now - t0) / dur); el.textContent = Math.round(to * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(f) };
+    requestAnimationFrame(f);
+  }
+  const xHandle = () => String(data?.profile?.x || '').replace(/^https?:\/\/(www\.)?(x|twitter)\.com\//i, '').replace(/^@/, '').replace(/\/.*$/, '');
+  function copyBtn(btn, text) {
+    btn.addEventListener('click', async e => {
+      e.stopPropagation();
+      try { await navigator.clipboard.writeText(text) } catch (err) { toast(text); return }
+      btn.classList.add('done'); setTimeout(() => btn.classList.remove('done'), 1600);
+    });
+  }
+
   /* ---------- registry ---------- */
   function register(app) { apps[app.id] = app; order.push(app.id) }
 
   /* ---------- windows ---------- */
   function open(id, arg) {
     const app = apps[id]; if (!app) return toast(`No app called "${id}"`);
-    if (wins[id]) { const w = wins[id]; w.el.classList.remove('min'); focus(id); if (arg !== undefined && w.api?.arg) w.api.arg(arg); return w }
+    if (wins[id]) { const w = wins[id]; if (w.el.classList.contains('min')) restore(id); focus(id); if (arg !== undefined && w.api?.arg) w.api.arg(arg); return w }
     const el = document.createElement('section');
     el.className = 'win'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', app.name);
     const W = Math.min(app.w || 760, innerWidth - 40), H = Math.min(app.h || 520, innerHeight - 150);
@@ -66,7 +83,7 @@ window.NF = (() => {
     $('#wins').appendChild(el);
     const w = wins[id] = {el, body: $('.wb', el), app};
     $('.c', el).onclick = $('.back', el).onclick = () => close(id);
-    $('.m', el).onclick = () => { el.classList.add('min'); syncDock() };
+    $('.m', el).onclick = () => minimize(id);
     $('.x', el).onclick = () => el.classList.toggle('max');
     $('.tb', el).ondblclick = e => { if (!e.target.closest('button')) el.classList.toggle('max') };
     el.addEventListener('pointerdown', () => focus(id));
@@ -76,9 +93,29 @@ window.NF = (() => {
     if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
     return w;
   }
+  function genieTarget(id, el) {
+    const b = $(`#dock [data-app="${id}"]`), r = el.getBoundingClientRect();
+    const t = b && b.offsetParent ? b.getBoundingClientRect() : {left: innerWidth / 2 - 24, top: innerHeight - 60, width: 48, height: 48};
+    return {dx: t.left + t.width / 2 - (r.left + r.width / 2), dy: t.top + t.height / 2 - (r.top + r.height / 2), s: Math.max(.04, t.width / r.width)};
+  }
+  function minimize(id) {
+    const w = wins[id]; if (!w) return; const el = w.el;
+    if (calm() || mobile()) { el.classList.add('min'); syncDock(); return }
+    const {dx, dy, s} = genieTarget(id, el);
+    el.animate([{transform: 'none', opacity: 1, clipPath: 'inset(0 0 0 0 round 12px)'}, {transform: `translate(${dx}px,${dy}px) scale(${s},${s * .6})`, opacity: .2, clipPath: 'inset(0 18% 0 18% round 40px)'}], {duration: 380, easing: 'cubic-bezier(.5,0,.75,0)'})
+      .onfinish = () => { el.classList.add('min'); syncDock() };
+  }
+  function restore(id) {
+    const el = wins[id].el; el.classList.remove('min'); syncDock();
+    if (calm() || mobile()) return;
+    const {dx, dy, s} = genieTarget(id, el);
+    el.animate([{transform: `translate(${dx}px,${dy}px) scale(${s},${s * .6})`, opacity: .2, clipPath: 'inset(0 18% 0 18% round 40px)'}, {transform: 'none', opacity: 1, clipPath: 'inset(0 0 0 0 round 12px)'}], {duration: 360, easing: 'cubic-bezier(.2,.9,.3,1)'});
+  }
   function close(id) {
     const w = wins[id]; if (!w) return;
-    w.api?.destroy?.(); w.el.remove(); delete wins[id]; syncDock();
+    delete wins[id]; w.api?.destroy?.(); syncDock();
+    if (calm()) w.el.remove();
+    else w.el.animate([{opacity: 1, transform: 'none'}, {opacity: 0, transform: mobile() ? 'translateY(24px)' : 'scale(.94)'}], {duration: 160, easing: 'ease-in'}).onfinish = () => w.el.remove();
     const top = Object.keys(wins).sort((a, b) => wins[b].el.style.zIndex - wins[a].el.style.zIndex)[0];
     if (top) focus(top); else { $('#barapp').textContent = 'Desktop'; history.replaceState(null, '', location.pathname + location.search) }
   }
@@ -108,6 +145,14 @@ window.NF = (() => {
   }
 
   /* ---------- shell: icons, dock, widgets, home ---------- */
+  function magnify() {
+    const dock = $('#dock');
+    dock.addEventListener('pointermove', e => {
+      if (calm() || e.pointerType !== 'mouse') return;
+      $$('#dock button').forEach(b => { const r = b.getBoundingClientRect(), d = Math.abs(e.clientX - (r.left + r.width / 2)); b.style.setProperty('--s', (1 + .45 * Math.max(0, 1 - d / 140)).toFixed(3)) });
+    });
+    dock.addEventListener('pointerleave', () => $$('#dock button').forEach(b => b.style.setProperty('--s', 1)));
+  }
   function syncDock() { $$('#dock button[data-app]').forEach(b => b.classList.toggle('run', !!wins[b.dataset.app])) }
   function shell() {
     const desk = order.filter(id => apps[id].desk !== false);
@@ -117,7 +162,7 @@ window.NF = (() => {
       `<span class="sep"></span><button data-open="settings" data-app="settings" data-tip="Settings" aria-label="Settings">${icon('settings')}</button>`;
     const P = data.projects, live = P.filter(p => p.status === 'Live' || p.status === 'In production').length;
     const nowW = `<div class="wdg now"><h4>Right now</h4><p><b>Building</b>${esc(data.now.building)}</p><p><b>Writing</b>${esc(data.now.writing)}</p><p style="margin:0"><b>Studying</b>${esc(data.now.studying)}</p></div>`;
-    const statW = `<div class="wdg"><h4>Shipped</h4><div class="stats"><div><b>${P.length}</b><span>tools</span></div><div><b>${live}</b><span>live</span></div><div><b>${new Set(P.map(p => p.category)).size}</b><span>areas</span></div></div></div>`;
+    const statW = `<div class="wdg"><h4>Shipped</h4><div class="stats"><div><b data-count="${P.length}">0</b><span>tools</span></div><div><b data-count="${live}">0</b><span>live</span></div><div><b data-count="${new Set(P.map(p => p.category)).size}">0</b><span>areas</span></div></div></div>`;
     const latest = P[0];
     const shipW = `<button class="wdg" data-open="projects" data-arg="${latest.id}" style="text-align:left;width:100%"><h4>Latest release</h4><div style="font-weight:700;font-size:18px">${esc(latest.name)}</div><div style="color:var(--mute);font-size:14px">${esc(latest.tagline)}</div></button>`;
     $('#widgets').innerHTML = shipW + statW + nowW;
@@ -199,11 +244,11 @@ window.NF = (() => {
   /* ---------- start ---------- */
   async function start() {
     applySettings();
-    print($('#scanprint'), MATT, 's'); print($('#wallprint'), MATT, 'w', '#1d3246');
+    print($('#scanprint'), MATT, 's'); print($('#scanlit'), MATT, 'l', 'var(--ac)'); print($('#wallprint'), MATT, 'w', '#1d3246');
     lockClock();
     try { data = await (await fetch('data/site.json', {cache: 'no-cache'})).json() }
     catch (e) { document.body.innerHTML = '<p style="padding:24px;font-family:system-ui">NEXUS//OS needs to be served over http(s) to load its data. Run <code>python3 -m http.server</code> in this folder.</p>'; return }
-    shell(); tick(); setInterval(tick, 15000);
+    shell(); magnify(); tick(); setInterval(tick, 15000);
     addEventListener('keydown', e => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); pal(!$('#pal').classList.contains('on')) }
       else if (e.key === '`' && !e.target.closest('input,textarea')) { e.preventDefault(); open('terminal') }
@@ -221,9 +266,10 @@ window.NF = (() => {
     if (deep && apps[deep] || seen) { $('#boot').remove(); $('#lock').style.display = 'none' }
     else { if (S.boot === 'on') await boot(); else $('#boot').remove(); await unlock() }
     try { sessionStorage.setItem('nf-in', '1') } catch (e) {}
+    $$('[data-count]').forEach((el, i) => setTimeout(() => countUp(el, +el.dataset.count), 150 + i * 90));
     if (deep && apps[deep]) open(deep);
     else if (!mobile()) open('readme')
   }
 
-  return {start, register, open, close, focus, toast, icon, esc, print, set, get S() { return S }, get data() { return data }, get apps() { return apps }, mobile, lock, MATT, wait};
+  return {calm, countUp, xHandle, copyBtn, start, register, open, close, focus, toast, icon, esc, print, set, get S() { return S }, get data() { return data }, get apps() { return apps }, mobile, lock, MATT, wait};
 })();

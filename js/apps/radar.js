@@ -28,7 +28,7 @@ NF.register({
     </div>`;
     const svg = body.querySelector('.rd-svg'), log = body.querySelector('.rd-log'), dets = body.querySelector('.rd-dets');
     const X = lon => (lon + 110) / 150 * 720, Y = lat => (70 - lat) / 75 * 360;
-    let n = 0, timer = null; const fired = new Map();
+    let n = 0, timer = null, arcsShown = 0, pingAt = null; const fired = new Map();
     const DET = {
       travel: ['Impossible travel', 'T1078.004', 'critical'],
       fatigue: ['MFA fatigue attack', 'T1621', 'high'],
@@ -59,12 +59,15 @@ NF.register({
       let a = '', p = '', last = null; const shown = S.slice(0, n), used = new Set();
       shown.forEach((e, i) => {
         if (last && last.c !== e.c) { const A = P[last.c], B = P[e.c], x1 = X(A[2]), y1 = Y(A[1]), x2 = X(B[2]), y2 = Y(B[1]); const bad = check(i).some(d => d[0] === 'travel');
-          a += `<path d="M${x1} ${y1} Q${(x1 + x2) / 2} ${Math.min(y1, y2) - 60} ${x2} ${y2}" class="${bad ? 'bad' : ''}"/>` }
+          const k = (a.match(/<path/g) || []).length, fresh = k >= arcsShown;
+          a += `<path d="M${x1} ${y1} Q${(x1 + x2) / 2} ${Math.min(y1, y2) - 60} ${x2} ${y2}" class="${bad ? 'bad' : ''}${fresh ? ' draw' : ''}"${fresh ? ' pathLength="1"' : ''}/>` }
         last = e; used.add(e.c);
       });
       used.forEach(c => { const L = P[c], bad = shown.some(e => e.c === c && e.r !== 'success') || c !== 'RDU';
         p += `<g class="${bad ? 'bad' : 'ok'}"><circle cx="${X(L[2])}" cy="${Y(L[1])}" r="5"/><circle class="pulse" cx="${X(L[2])}" cy="${Y(L[1])}" r="5"/><text x="${X(L[2]) + 9}" y="${Y(L[1]) + 4}">${esc(L[0])}</text></g>` });
-      arcs.innerHTML = a; pts.innerHTML = p;
+      arcs.innerHTML = a; arcsShown = (a.match(/<path/g) || []).length;
+      if (pingAt) { const L = P[pingAt]; p += `<circle class="rd-ping" cx="${X(L[2])}" cy="${Y(L[1])}" r="5"/>`; pingAt = null }
+      pts.innerHTML = p;
       log.innerHTML = shown.map(e => `<li class="${e.r}"><span class="mono">${e.t}</span><b>${esc(P[e.c][0])}</b><small>${esc(e.app)} · ${esc(e.d)}</small></li>`).join('') || '<li class="idle">Press Replay to stream this morning\'s sign-ins.</li>';
       log.scrollTop = log.scrollHeight;
       dets.innerHTML = fired.size ? [...fired.entries()].map(([k, msgs]) => { const [name, tech, lv] = DET[k];
@@ -72,9 +75,9 @@ NF.register({
         (n === S.length ? `<p class="rd-sum">Verdict: account takeover. Next steps an analyst would take: revoke sessions, reset the password, block legacy auth, require number-matching MFA.</p>` : '')
         : '<p class="rd-sum">Detections appear here as they fire.</p>';
     }
-    function step() { if (n >= S.length) return stop(); check(n).forEach(([k, m]) => { if (!fired.has(k)) fired.set(k, []); fired.get(k).push(m) }); n++; draw(); if (n >= S.length) stop() }
+    function step() { if (n >= S.length) return stop(); const hits = check(n); if (hits.length) pingAt = S[n].c; hits.forEach(([k, m]) => { if (!fired.has(k)) fired.set(k, []); fired.get(k).push(m) }); n++; draw(); if (n >= S.length) stop() }
     function stop() { clearInterval(timer); timer = null; body.querySelector('.rd-play').textContent = n >= S.length ? 'Replay again' : 'Replay sign-ins' }
-    function reset() { stop(); n = 0; fired.clear(); draw() }
+    function reset() { stop(); n = 0; arcsShown = 0; fired.clear(); draw() }
     body.querySelector('.rd-play').onclick = () => { if (timer) return stop(); if (n >= S.length) reset(); body.querySelector('.rd-play').textContent = 'Pause'; step(); timer = setInterval(step, 900) };
     body.querySelector('.rd-step').onclick = () => { stop(); step() };
     body.querySelector('.rd-reset').onclick = reset;
