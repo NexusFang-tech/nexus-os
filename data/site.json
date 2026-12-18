@@ -1,0 +1,173 @@
+{
+ "profile": {
+  "name": "Matt Keith",
+  "handle": "NexusFang",
+  "role": "IT manager moving into security engineering",
+  "location": "Raleigh, NC",
+  "github": "https://github.com/NexusFang-tech",
+  "x": "",
+  "email": ""
+ },
+ "now": {
+  "building": "Scam Decoder: paste a sketchy text or email, see every red flag explained",
+  "writing": "Poisoned Context write-up: prompt injection through database records",
+  "studying": "CompTIA Security+",
+  "updated": "2026-12-18"
+ },
+ "categories": [
+  "Privacy",
+  "Detection",
+  "Cloud security",
+  "AI security",
+  "Forensics",
+  "Network",
+  "Learning",
+  "Personal"
+ ],
+ "projects": [
+  {
+   "id": "dossier",
+   "name": "Dossier",
+   "category": "Privacy",
+   "status": "Live",
+   "tagline": "A case file about you, built from what your browser leaks to every site.",
+   "description": "Collects about 20 browser signals with no permission prompts, draws a unique fingerprint from them, estimates how traceable you are and gives fixes for your exact browser. Score history, shareable cards and challenge links. 100% client-side.",
+   "stack": [
+    "JavaScript",
+    "Canvas",
+    "WebGL",
+    "Web Audio"
+   ],
+   "repo": "https://github.com/NexusFang-tech/dossier",
+   "live": "https://nexusfang-tech.github.io/dossier/",
+   "app": "dossier"
+  },
+  {
+   "id": "entrawatch",
+   "name": "ENTRA::WATCH",
+   "category": "Detection",
+   "status": "In development",
+   "tagline": "Behavioral threat detection for Microsoft 365 and Entra sign-in and audit logs.",
+   "description": "A Go tool that watches Entra ID sign-in and audit logs for attacker behavior, with every detection mapped to MITRE ATT&CK. The live counterpart to COUNTY-GRID's point-in-time audit. The Sign-in Radar app shows the idea.",
+   "stack": [
+    "Go",
+    "Microsoft Graph",
+    "MITRE ATT&CK"
+   ],
+   "repo": "https://github.com/NexusFang-tech/entrawatch",
+   "app": "radar"
+  },
+  {
+   "id": "signalwatch",
+   "name": "SIGNAL::WATCH",
+   "category": "Detection",
+   "status": "Built",
+   "tagline": "A zero-dependency Sigma detection engine in Go.",
+   "description": "Runs Sigma rules against Windows event logs and runs as a Windows service through NSSM. No dependencies. The Detection Lab app is a pocket-sized version you can play with.",
+   "stack": [
+    "Go",
+    "Sigma",
+    "Windows Event Log",
+    "NSSM"
+   ],
+   "app": "lab"
+  },
+  {
+   "id": "countygrid",
+   "name": "COUNTY-GRID",
+   "category": "Cloud security",
+   "status": "In production",
+   "tagline": "Microsoft 365 security posture auditor.",
+   "description": "Audits a Microsoft 365 tenant's security settings and reports what needs fixing. Authenticates with managed identity, so there are no stored secrets.",
+   "stack": [
+    "Microsoft 365",
+    "Managed identity",
+    "Azure"
+   ]
+  },
+  {
+   "id": "poisoned",
+   "name": "Poisoned Context",
+   "category": "AI security",
+   "status": "Results published",
+   "tagline": "Can an AI assistant be hijacked through the database records it reads?",
+   "description": "An empirical prompt-injection study: AI assistants are handed database records with hidden instructions inside, and the results show which attacks get through. Write-up in progress.",
+   "stack": [
+    "LLM evaluation",
+    "Prompt injection"
+   ],
+   "repo": "https://github.com/NexusFang-tech/poisoned-context"
+  },
+  {
+   "id": "evtxplorer",
+   "name": "EVTXplorer",
+   "category": "Forensics",
+   "status": "Built",
+   "tagline": "Windows event log analyzer.",
+   "description": "A Windows event log analyzer for faster triage.",
+   "stack": [
+    "Windows Event Log",
+    "Forensics"
+   ]
+  },
+  {
+   "id": "netrecon",
+   "name": "netrecon",
+   "category": "Network",
+   "status": "Built",
+   "tagline": "Network reconnaissance tooling.",
+   "description": "Details and write-up coming soon.",
+   "stack": [
+    "Networking"
+   ]
+  },
+  {
+   "id": "portcullis",
+   "name": "portcullis",
+   "category": "Network",
+   "status": "Built",
+   "tagline": "Security tooling. Details coming soon.",
+   "description": "Details and write-up coming soon.",
+   "stack": [
+    "Security"
+   ]
+  },
+  {
+   "id": "hackquest",
+   "name": "HACK::QUEST",
+   "category": "Learning",
+   "status": "Built",
+   "tagline": "A cyberpunk ICE-breaking security training game.",
+   "description": "Learn security concepts by breaking through layers of ICE in a cyberpunk world.",
+   "stack": [
+    "JavaScript",
+    "Game design"
+   ]
+  },
+  {
+   "id": "secterminal",
+   "name": "SEC::TERMINAL",
+   "category": "Learning",
+   "status": "Built",
+   "tagline": "Adaptive Security+ practice quiz.",
+   "description": "112 questions with a filter for each exam domain, built to drill weak areas.",
+   "stack": [
+    "JavaScript"
+   ]
+  },
+  {
+   "id": "lockin",
+   "name": "LOCK IN",
+   "category": "Personal",
+   "status": "Live",
+   "tagline": "A cyberpunk wellness and fitness tracker I use every day.",
+   "description": "An installable web app for workouts, nutrition and habits. Built for myself, used daily, still growing.",
+   "stack": [
+    "PWA",
+    "JavaScript",
+    "localStorage"
+   ],
+   "live": "https://nexusfang-tech.github.io/lockin/"
+  }
+ ]
+}
